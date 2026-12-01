@@ -2,15 +2,20 @@ using UnityEngine;
 
 public class KeyController : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [SerializeField] private GameObject portao;
 
-    // Update is called once per frame
-    void Update()
+    private void OnTriggerEnter2D(Collider2D outro)
     {
-        
+        if (!outro.CompareTag("Player"))
+            return;
+
+        if (portao == null)
+        {
+            Debug.LogWarning("Arraste o portão para o campo Portao da chave.", this);
+            return;
+        }
+
+        portao.SetActive(false);
+        Destroy(gameObject);
     }
 }
