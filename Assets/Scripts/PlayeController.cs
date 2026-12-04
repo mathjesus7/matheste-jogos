@@ -19,15 +19,16 @@ public class PlatformController : MonoBehaviour
 
     [Header("Attack Settings")]
     [SerializeField] private int attackDamage = 20;
-    [SerializeField] private float attackRange = 1.2f;
-    [SerializeField] private float attackCooldown = 0.4f;
-    [SerializeField] private Transform attackPoint;
+    [SerializeField] private float attackWidth = 1.5f;
+    [SerializeField] private float attackHeightMultiplier = 1f;
+    [SerializeField] private float forwardOffset = 0.35f;
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private string attackTriggerName = "Attack";
 
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private SpriteRenderer spriteRenderer;
+    [SerializeField] private BoxCollider2D boxCollider;
 
     [Header("Coin Settings")]
     private int coinCounter = 0;
@@ -45,7 +46,6 @@ public class PlatformController : MonoBehaviour
     private Vector2 moveInput;
     private bool isJumping;
     private bool isGrounded;
-    private float nextAttackTime = 0f;
 
     private void Awake()
     {
@@ -54,6 +54,9 @@ public class PlatformController : MonoBehaviour
 
         if (spriteRenderer == null)
             spriteRenderer = GetComponent<SpriteRenderer>();
+
+        if (boxCollider == null)
+            boxCollider = GetComponent<BoxCollider2D>();
 
         if (anim == null)
             anim = GetComponent<Animator>();
@@ -97,7 +100,7 @@ public class PlatformController : MonoBehaviour
 
     private void CheckAttackInput()
     {
-        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame && Time.time >= nextAttackTime)
+        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
         {
             PerformAttack();
         }
@@ -105,18 +108,14 @@ public class PlatformController : MonoBehaviour
 
     private void PerformAttack()
     {
-        nextAttackTime = Time.time + attackCooldown;
-
         if (anim != null && !string.IsNullOrEmpty(attackTriggerName))
         {
             anim.SetTrigger(attackTriggerName);
         }
 
-        Vector2 origin = attackPoint != null
-            ? (Vector2)attackPoint.position
-            : (Vector2)transform.position + new Vector2(spriteRenderer != null && spriteRenderer.flipX ? -0.8f : 0.8f, 0f);
-
-        Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(origin, attackRange, enemyLayer);
+        Vector2 origin = GetAttackOrigin();
+        Vector2 size = GetAttackBoxSize();
+        Collider2D[] hitEnemies = Physics2D.OverlapBoxAll(origin, size, 0f, enemyLayer);
 
         foreach (Collider2D enemy in hitEnemies)
         {
@@ -129,6 +128,50 @@ public class PlatformController : MonoBehaviour
                 enemyController.TakeDamage(attackDamage);
             }
         }
+    }
+
+    private float GetCharacterHeight()
+    {
+        float scaleY = Mathf.Abs(transform.lossyScale.y);
+
+        if (boxCollider != null)
+            return Mathf.Max(0.1f, boxCollider.size.y * scaleY);
+
+        if (spriteRenderer != null && spriteRenderer.sprite != null)
+            return Mathf.Max(0.1f, spriteRenderer.sprite.bounds.size.y * scaleY);
+
+        return 1f;
+    }
+
+    private Vector2 GetAttackBoxSize()
+    {
+        float height = GetCharacterHeight() * attackHeightMultiplier;
+        return new Vector2(Mathf.Max(0.1f, attackWidth), Mathf.Max(0.1f, height));
+    }
+
+    private Vector2 GetAttackOrigin()
+    {
+        bool facingLeft = spriteRenderer != null && spriteRenderer.flipX;
+        float dir = facingLeft ? -1f : 1f;
+        Vector2 size = GetAttackBoxSize();
+
+        float scaleX = Mathf.Abs(transform.lossyScale.x);
+        float scaleY = Mathf.Abs(transform.lossyScale.y);
+
+        float centerX = boxCollider != null
+            ? transform.position.x + (boxCollider.offset.x * scaleX)
+            : transform.position.x;
+
+        float centerY = boxCollider != null
+            ? transform.position.y + (boxCollider.offset.y * scaleY)
+            : transform.position.y;
+
+        float halfBodyWidth = boxCollider != null
+            ? (boxCollider.size.x * scaleX) * 0.5f
+            : 0.3f;
+
+        float originX = centerX + dir * (halfBodyWidth + forwardOffset + (size.x * 0.5f));
+        return new Vector2(originX, centerY);
     }
 
     private void CheckGrounded()
@@ -151,6 +194,11 @@ public class PlatformController : MonoBehaviour
                 groundLayer
             );
             isGrounded = hit.collider != null;
+        }
+
+        if (anim != null)
+        {
+            anim.SetBool("Isground", isGrounded);
         }
     }
 
@@ -219,12 +267,11 @@ public class PlatformController : MonoBehaviour
             Gizmos.DrawRay(transform.position, Vector2.down * 1.1f);
         }
 
-        // Attack range gizmo
+        // Front attack rectangle with character height and wider horizontal reach
         Gizmos.color = Color.yellow;
-        Vector3 origin = attackPoint != null
-            ? attackPoint.position
-            : transform.position + new Vector3((spriteRenderer != null && spriteRenderer.flipX ? -0.8f : 0.8f), 0f, 0f);
-        Gizmos.DrawWireSphere(origin, attackRange);
+        Vector3 origin = GetAttackOrigin();
+        Vector2 size = GetAttackBoxSize();
+        Gizmos.DrawWireCube(origin, new Vector3(size.x, size.y, 0.1f));
     }
 
     public void ChangeTextCoin()
