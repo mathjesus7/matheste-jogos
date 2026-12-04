@@ -15,12 +15,17 @@ public class EnemyController : MonoBehaviour
 
     private float baseScaleX;
 
+    [Header("Health Settings")]
+    [SerializeField] private int maxHealth = 60;
+    private int currentHealth;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = gameObject.GetComponent<Rigidbody2D>();
         targetX = position1.position.x;
         baseScaleX = Mathf.Abs(transform.localScale.x);
+        currentHealth = maxHealth;
     }
 
     // Update is called once per frame
@@ -52,5 +57,21 @@ public class EnemyController : MonoBehaviour
             rb.linearVelocity = new Vector2(velocity, rb.linearVelocity.y);
             transform.localScale = new Vector3(baseScaleX, transform.localScale.y, transform.localScale.z);
         }
+    }
+
+    public void TakeDamage(int damage)
+    {
+        currentHealth -= damage;
+        Debug.Log($"{gameObject.name} recebeu {damage} de dano. Vida restante: {currentHealth}");
+
+        if (currentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    private void Die()
+    {
+        Destroy(gameObject);
     }
 }
