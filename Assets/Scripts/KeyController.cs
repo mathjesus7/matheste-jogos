@@ -16,7 +16,7 @@ public class KeyController : MonoBehaviour
             return;
         }
 
-        portao.GetComponent<Collider2D>().isTrigger = true;
+        portao.GetComponent<PortaController>().Abrir(outro);
         mensagemPorta.Mostrar();
         Destroy(gameObject);
     }
