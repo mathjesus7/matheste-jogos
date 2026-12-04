@@ -13,6 +13,11 @@ public class PlatformController : MonoBehaviour
     [SerializeField] private float fallMultiplier = 2.5f;
     [SerializeField] private float lowJumpMultiplier = 2f;
 
+    [Header("Vertical Air Dash Settings")]
+    [SerializeField] private float verticalDashForce = 15f;
+    [SerializeField] private float verticalDashDuration = 0.15f;
+    [SerializeField] private string dashTriggerName = "Dash";
+
     [Header("Ground Check")]
     [SerializeField] private Transform groundCheckPoint;
     [SerializeField] private LayerMask groundLayer;
@@ -42,10 +47,13 @@ public class PlatformController : MonoBehaviour
     private InputAction moveAction;
     private InputAction jumpAction;
 
-    // Movement & Attack state
+    // Movement, Dash & Attack state
     private Vector2 moveInput;
     private bool isJumping;
     private bool isGrounded;
+    private bool canAirDash;
+    private float verticalDashTimer;
+    private float originalGravityScale;
 
     private void Awake()
     {
@@ -60,6 +68,8 @@ public class PlatformController : MonoBehaviour
 
         if (anim == null)
             anim = GetComponent<Animator>();
+
+        originalGravityScale = rb.gravityScale;
 
         inputActions = new PlayerActionMap();
         moveAction = inputActions.Player.Move;
@@ -88,9 +98,11 @@ public class PlatformController : MonoBehaviour
     {
         moveInput = moveAction.ReadValue<Vector2>();
 
+        UpdateVerticalDashState();
         CheckGrounded();
         ApplyJumpPhysics();
         CheckAttackInput();
+        CheckVerticalDashInput();
     }
 
     private void FixedUpdate()
@@ -100,9 +112,53 @@ public class PlatformController : MonoBehaviour
 
     private void CheckAttackInput()
     {
-        if (Keyboard.current != null && Keyboard.current.fKey.wasPressedThisFrame)
+        if (Keyboard.current != null &&
+           (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame))
         {
             PerformAttack();
+        }
+    }
+
+    private void CheckVerticalDashInput()
+    {
+        if (Keyboard.current != null &&
+           (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame))
+        {
+            if (!isGrounded && canAirDash)
+            {
+                PerformVerticalDash();
+            }
+        }
+    }
+
+    private void PerformVerticalDash()
+    {
+        canAirDash = false;
+        isJumping = true;
+        verticalDashTimer = verticalDashDuration;
+
+        // Corta a gravidade temporariamente e aplica o impulso vertical de forma instantânea
+        rb.gravityScale = 0f;
+        rb.linearVelocity = new Vector2(rb.linearVelocity.x, verticalDashForce);
+
+        if (anim != null && !string.IsNullOrEmpty(dashTriggerName))
+        {
+            anim.ResetTrigger(dashTriggerName);
+            anim.SetTrigger(dashTriggerName);
+        }
+    }
+
+    private void UpdateVerticalDashState()
+    {
+        if (verticalDashTimer > 0f)
+        {
+            verticalDashTimer -= Time.deltaTime;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, verticalDashForce);
+
+            if (verticalDashTimer <= 0f)
+            {
+                rb.gravityScale = originalGravityScale;
+            }
         }
     }
 
@@ -196,6 +252,15 @@ public class PlatformController : MonoBehaviour
             isGrounded = hit.collider != null;
         }
 
+        if (isGrounded)
+        {
+            canAirDash = true;
+            if (verticalDashTimer <= 0f)
+            {
+                rb.gravityScale = originalGravityScale;
+            }
+        }
+
         if (anim != null)
         {
             anim.SetBool("Isground", isGrounded);
@@ -229,6 +294,10 @@ public class PlatformController : MonoBehaviour
 
     private void ApplyJumpPhysics()
     {
+        // Não aplica modificadores de queda/salto curto durante o dash vertical
+        if (verticalDashTimer > 0f)
+            return;
+
         if (rb.linearVelocity.y < 0)
         {
             rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * Time.deltaTime;
@@ -245,6 +314,7 @@ public class PlatformController : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             isJumping = true;
+            canAirDash = true;
         }
     }
 
