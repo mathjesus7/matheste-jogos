@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3383728902493952022}
   - component: {fileID: 244274230395993400}
   - component: {fileID: 5738754226714363930}
+  - component: {fileID: -2142356818022027080}
   m_Layer: 0
   m_Name: Key
   m_TagString: Untagged
@@ -28,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -7.2, y: 2.8, z: 0}
-  m_LocalScale: {x: 0.9464442, y: 0.89930737, z: 1}
+  m_LocalScale: {x: 0.3, y: 0.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -129,3 +130,16 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0.0016304106}
   m_Radius: 0.11031927
+--- !u!114 &-2142356818022027080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1727309443636953427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7986c0758acdb61489b4a4c8559d2e2f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KeyController
+  portao: {fileID: 0}

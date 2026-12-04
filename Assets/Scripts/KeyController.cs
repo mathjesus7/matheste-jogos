@@ -3,6 +3,7 @@ using UnityEngine;
 public class KeyController : MonoBehaviour
 {
     [SerializeField] private GameObject portao;
+    [SerializeField] private AvisoPorta mensagemPorta;
 
     private void OnTriggerEnter2D(Collider2D outro)
     {
@@ -15,7 +16,8 @@ public class KeyController : MonoBehaviour
             return;
         }
 
-        portao.SetActive(false);
+        portao.GetComponent<Collider2D>().isTrigger = true;
+        mensagemPorta.Mostrar();
         Destroy(gameObject);
     }
 }
