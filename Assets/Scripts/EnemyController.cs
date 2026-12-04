@@ -13,22 +13,19 @@ public class EnemyController : MonoBehaviour
     public float minimumDistance;
     private float targetX;
 
-
-
-
-
+    private float baseScaleX;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = gameObject.GetComponent<Rigidbody2D>();
         targetX = position1.position.x;
+        baseScaleX = Mathf.Abs(transform.localScale.x);
     }
 
     // Update is called once per frame
     void Update()
     {
-
         float personagemX = this.gameObject.transform.position.x;
         float distance = Mathf.Abs(personagemX - targetX);
 
@@ -45,10 +42,15 @@ public class EnemyController : MonoBehaviour
             seguindoPos1 = !seguindoPos1;
         }
 
-        if (personagemX>targetX){
+        if (personagemX > targetX)
+        {
             rb.linearVelocity = new Vector2(-velocity, rb.linearVelocity.y);
-        }else{
+            transform.localScale = new Vector3(-baseScaleX, transform.localScale.y, transform.localScale.z);
+        }
+        else
+        {
             rb.linearVelocity = new Vector2(velocity, rb.linearVelocity.y);
+            transform.localScale = new Vector3(baseScaleX, transform.localScale.y, transform.localScale.z);
         }
     }
 }
