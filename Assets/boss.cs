@@ -1,172 +1,386 @@
+
+using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Rigidbody2D))]
-public class SimpleBoss : MonoBehaviour
+public class BossController : MonoBehaviour
 {
-    [Header("Area (Limites Esquerda e Direita)")]
-    public float pontoEsquerda = -5f;
-    public float pontoDireita = 5f;
+    [Header("Vida do Boss")]
+    public int vidaMaxima = 500;
+    public int vidaAtual;
+    public Slider barraDeVida;
+    public float tempoParaDestruir = 2f;
+
+    [Header("Deteccao")]
+    public Transform player;
+    public float distanciaDeteccao = 12f;
+    public float distanciaAtaque = 2f;
+    public float toleranciaAltura = 2f;
+
+    [Header("Perseguicao")]
     public float velocidade = 3f;
 
-    [Header("Flip / Direcao do Sprite")]
-    [Tooltip("Marque se o desenho original do sprite olha para a esquerda (padrao do Demon Slime).")]
-    public bool spriteOlhaParaEsquerda = true;
-    [Tooltip("Se marcado, vira usando localScale.x (vira filhos/hitboxes juntos) em vez de SpriteRenderer.flipX.")]
-    public bool fliparUsandoScale = false;
-
-    [Header("Vida")]
-    public int vidaMaxima = 100;
-    private int vidaAtual;
-
-    [Header("Ataque")]
-    public Transform jogador;
-    public float distanciaAtaque = 1.8f;
-    public float tempoEntreAtaques = 2f;
+    [Header("Ataque e Investida")]
     public int dano = 20;
-    public LayerMask camadaJogador;
+    public float tempoPreparacao = 0.5f;
+    public float velocidadeInvestida = 10f;
+    public float duracaoInvestida = 0.35f;
+    public float distanciaMaximaDano = 2.5f;
 
-    [Header("Componentes")]
-    public Rigidbody2D rb;
+    [Header("Recuo")]
+    public float velocidadeRecuo = 7f;
+    public float duracaoRecuo = 0.3f;
+    public float pausaDepoisDoGolpe = 0.2f;
+    public float tempoEntreAtaques = 2f;
+
+    [Header("Animacoes")]
+    public Animator animator;
+    public string animacaoAndando = "Andando";
+    public string triggerAtaque = "Atacar";
+    public string triggerMorte = "Morrer";
+
+    [Header("Sprite")]
     public SpriteRenderer spriteRenderer;
-    public Animator anim;
+    public bool imagemComecaViradaParaDireita = true;
 
-    private int direcaoPatrulha = 1;
-    private float timerAtaque = 0f;
-    private Vector3 escalaInicial;
+    [Header("Referencias")]
+    public Rigidbody2D rb;
+    public Collider2D colisor;
 
-    void Awake()
+    private bool perseguindo;
+    private bool atacando;
+    private bool morreu;
+    private bool danoAplicadoNesteAtaque;
+
+    private float proximoAtaque;
+
+    private void Awake()
     {
-        if (rb == null) rb = GetComponent<Rigidbody2D>();
-        if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
-        if (anim == null) anim = GetComponent<Animator>();
+        if (rb == null)
+            rb = GetComponent<Rigidbody2D>();
 
-        escalaInicial = transform.localScale;
+        if (animator == null)
+            animator = GetComponentInChildren<Animator>();
 
-        if (jogador == null)
-        {
-            GameObject p = GameObject.FindGameObjectWithTag("Player");
-            if (p != null) jogador = p.transform;
-        }
+        if (spriteRenderer == null)
+            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        if (colisor == null)
+            colisor = GetComponent<Collider2D>();
 
         vidaAtual = vidaMaxima;
+
+        AtualizarBarraVida();
     }
 
-    void Update()
+    private void Start()
     {
-        if (timerAtaque > 0f)
-            timerAtaque -= Time.deltaTime;
-    }
-
-    void FixedUpdate()
-    {
-        bool jogadorNaArea = jogador != null &&
-                             jogador.position.x >= pontoEsquerda &&
-                             jogador.position.x <= pontoDireita;
-
-        if (jogadorNaArea)
+        if (player == null)
         {
-            float distanciaX = jogador.position.x - transform.position.x;
+            GameObject objetoPlayer =
+                GameObject.FindGameObjectWithTag("Player");
 
-            if (Mathf.Abs(distanciaX) <= distanciaAtaque)
+            if (objetoPlayer != null)
+                player = objetoPlayer.transform;
+        }
+    }
+
+    private void Update()
+    {
+        if (morreu)
+            return;
+
+        if (player == null)
+        {
+            PararMovimento();
+            return;
+        }
+
+        float distanciaX =
+            Mathf.Abs(player.position.x - transform.position.x);
+
+        float distanciaY =
+            Mathf.Abs(player.position.y - transform.position.y);
+
+        if (!perseguindo && distanciaX <= distanciaDeteccao)
+        {
+            perseguindo = true;
+            Debug.Log("Boss detectou o jogador!");
+        }
+
+        if (!perseguindo)
+        {
+            PararMovimento();
+            return;
+        }
+
+        VirarParaPlayer();
+
+        if (atacando)
+            return;
+
+        if (distanciaX <= distanciaAtaque &&
+            distanciaY <= toleranciaAltura)
+        {
+            PararMovimento();
+
+            if (Time.time >= proximoAtaque)
             {
-                Parar();
-                VirarPara(distanciaX);
-
-                if (timerAtaque <= 0f)
-                {
-                    Atacar();
-                }
-            }
-            else
-            {
-                float dir = Mathf.Sign(distanciaX);
-                float proximoX = rb.position.x + dir * velocidade * Time.fixedDeltaTime;
-
-                if (proximoX >= pontoEsquerda && proximoX <= pontoDireita)
-                {
-                    Mover(dir);
-                }
-                else
-                {
-                    Parar();
-                }
+                StartCoroutine(ExecutarAtaque());
             }
         }
         else
         {
-            Patrulhar();
+            PerseguirPlayer();
         }
     }
 
-    void Patrulhar()
-    {
-        if (transform.position.x >= pontoDireita)
-            direcaoPatrulha = -1;
-        else if (transform.position.x <= pontoEsquerda)
-            direcaoPatrulha = 1;
+    // =========================
+    // MOVIMENTO
+    // =========================
 
-        Mover(direcaoPatrulha);
+    private void PerseguirPlayer()
+    {
+        float direcao = Mathf.Sign(
+            player.position.x - transform.position.x
+        );
+
+        rb.linearVelocity = new Vector2(
+            direcao * velocidade,
+            rb.linearVelocity.y
+        );
+
+        if (animator != null)
+            animator.SetBool(animacaoAndando, true);
     }
 
-    void Mover(float dir)
+    private void PararMovimento()
     {
-        rb.linearVelocity = new Vector2(dir * velocidade, rb.linearVelocity.y);
-        VirarPara(dir);
-        if (anim != null) anim.SetBool("IsWalking", true);
-    }
-
-    void Parar()
-    {
-        rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
-        if (anim != null) anim.SetBool("IsWalking", false);
-    }
-
-    void VirarPara(float dir)
-    {
-        if (Mathf.Abs(dir) <= 0.05f) return;
-
-        bool indoParaDireita = dir > 0f;
-        bool deveFlipar = spriteOlhaParaEsquerda ? indoParaDireita : !indoParaDireita;
-
-        if (fliparUsandoScale)
+        if (rb != null)
         {
-            float sinal = deveFlipar ? -1f : 1f;
-            transform.localScale = new Vector3(Mathf.Abs(escalaInicial.x) * sinal, escalaInicial.y, escalaInicial.z);
+            rb.linearVelocity = new Vector2(
+                0f,
+                rb.linearVelocity.y
+            );
         }
-        else if (spriteRenderer != null)
+
+        if (animator != null)
+            animator.SetBool(animacaoAndando, false);
+    }
+
+    private void VirarParaPlayer()
+    {
+        if (spriteRenderer == null || player == null)
+            return;
+
+        bool jogadorEstaADireita =
+            player.position.x > transform.position.x;
+
+        spriteRenderer.flipX =
+            imagemComecaViradaParaDireita
+            ? !jogadorEstaADireita
+            : jogadorEstaADireita;
+    }
+
+    // =========================
+    // ATAQUE E INVESTIDA
+    // =========================
+
+    private IEnumerator ExecutarAtaque()
+    {
+        atacando = true;
+        danoAplicadoNesteAtaque = false;
+
+        PararMovimento();
+
+        float direcao = Mathf.Sign(
+            player.position.x - transform.position.x
+        );
+
+        Debug.Log("Boss está preparando uma investida!");
+
+        if (animator != null)
+            animator.SetTrigger(triggerAtaque);
+
+        // Preparação do ataque
+        yield return new WaitForSeconds(tempoPreparacao);
+
+        if (morreu)
+            yield break;
+
+        // INVESTIDA
+        Debug.Log("Boss está avançando!");
+
+        yield return Investir(
+            direcao,
+            velocidadeInvestida,
+            duracaoInvestida,
+            true
+        );
+
+        // Pausa depois do golpe
+        PararMovimento();
+
+        yield return new WaitForSeconds(pausaDepoisDoGolpe);
+
+        if (morreu)
+            yield break;
+
+        // RECUO
+        Debug.Log("Boss está recuando!");
+
+        yield return Investir(
+            -direcao,
+            velocidadeRecuo,
+            duracaoRecuo,
+            false
+        );
+
+        PararMovimento();
+
+        atacando = false;
+
+        proximoAtaque = Time.time + tempoEntreAtaques;
+
+        Debug.Log("Boss terminou o ataque!");
+    }
+
+    private IEnumerator Investir(
+        float direcao,
+        float velocidadeMovimento,
+        float duracao,
+        bool aplicarDano)
+    {
+        float tempo = 0f;
+
+        while (tempo < duracao)
         {
-            spriteRenderer.flipX = deveFlipar;
+            if (morreu)
+                yield break;
+
+            rb.linearVelocity = new Vector2(
+                direcao * velocidadeMovimento,
+                rb.linearVelocity.y
+            );
+
+            tempo += Time.deltaTime;
+
+            // Aplica o dano durante a investida
+            if (aplicarDano &&
+                !danoAplicadoNesteAtaque &&
+                tempo >= duracao * 0.55f)
+            {
+                AplicarDano();
+            }
+
+            yield return null;
+        }
+
+        if (aplicarDano && !danoAplicadoNesteAtaque)
+            AplicarDano();
+
+        PararMovimento();
+    }
+
+    // =========================
+    // DANO AO JOGADOR
+    // =========================
+
+    public void AplicarDano()
+    {
+        if (!atacando || morreu || player == null ||
+            danoAplicadoNesteAtaque)
+            return;
+
+        danoAplicadoNesteAtaque = true;
+
+        float distanciaX =
+            Mathf.Abs(player.position.x - transform.position.x);
+
+        float distanciaY =
+            Mathf.Abs(player.position.y - transform.position.y);
+
+        if (distanciaX <= distanciaMaximaDano &&
+            distanciaY <= toleranciaAltura)
+        {
+            PlatformController vida =
+                player.GetComponent<PlatformController>();
+
+            if (vida != null)
+            {
+                vida.ReceberDano(dano);
+
+                Debug.Log("Boss causou " + dano + " de dano!");
+            }
+        }
+        else
+        {
+            Debug.Log("Jogador desviou da investida!");
         }
     }
 
-    void Atacar()
-    {
-        timerAtaque = tempoEntreAtaques;
-        if (anim != null) anim.SetTrigger("Attack");
+    // =========================
+    // RECEBER DANO
+    // =========================
 
-        Collider2D[] alvos = Physics2D.OverlapCircleAll(transform.position, distanciaAtaque, camadaJogador);
-        foreach (Collider2D alvo in alvos)
-        {
-            // alvo.GetComponent<PlatformController>()?.TakeDamage(dano);
-        }
-    }
-
-    public void ReceberDano(int quantidade)
+    public void TakeDamage(int quantidade)
     {
+        if (morreu || quantidade <= 0)
+            return;
+
         vidaAtual -= quantidade;
+
+        vidaAtual = Mathf.Clamp(
+            vidaAtual,
+            0,
+            vidaMaxima
+        );
+
+        AtualizarBarraVida();
+
+        Debug.Log("Vida do Boss: " + vidaAtual);
+
         if (vidaAtual <= 0)
+            Morrer();
+    }
+
+    private void AtualizarBarraVida()
+    {
+        if (barraDeVida != null)
         {
-            Destroy(gameObject);
+            barraDeVida.maxValue = vidaMaxima;
+            barraDeVida.value = vidaAtual;
         }
     }
 
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = Color.cyan;
-        Gizmos.DrawLine(new Vector3(pontoEsquerda, transform.position.y, 0f),
-                        new Vector3(pontoDireita, transform.position.y, 0f));
+    // =========================
+    // MORTE
+    // =========================
 
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, distanciaAtaque);
+    private void Morrer()
+    {
+        if (morreu)
+            return;
+
+        morreu = true;
+        atacando = false;
+
+        StopAllCoroutines();
+
+        PararMovimento();
+
+        if (rb != null)
+            rb.simulated = false;
+
+        if (colisor != null)
+            colisor.enabled = false;
+
+        if (animator != null)
+            animator.SetTrigger(triggerMorte);
+
+        Debug.Log("Boss derrotado!");
+
+        Destroy(gameObject, tempoParaDestruir);
     }
 }

@@ -1,11 +1,13 @@
+
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
-
+using UnityEngine.UI;
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlatformController : MonoBehaviour
 {
+    [SerializeField] private Slider healthSlider;
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 8f;
     [SerializeField] private float jumpForce = 12f;
@@ -30,6 +32,10 @@ public class PlatformController : MonoBehaviour
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private string attackTriggerName = "Attack";
 
+    [Header("Player Health")]
+    [SerializeField] private int maxHealth = 100;
+    [SerializeField] private TextMeshProUGUI healthText;
+
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private SpriteRenderer spriteRenderer;
@@ -42,18 +48,24 @@ public class PlatformController : MonoBehaviour
     [Header("Animation Settings")]
     [SerializeField] private Animator anim;
 
-    // Input Actions - using your PlayerActionMap asset
+    // Input Actions
     private PlayerActionMap inputActions;
     private InputAction moveAction;
     private InputAction jumpAction;
 
-    // Movement, Dash & Attack state
+    // Movement states
     private Vector2 moveInput;
     private bool isJumping;
     private bool isGrounded;
     private bool canAirDash;
+    private bool isDead;
+
+    // Dash states
     private float verticalDashTimer;
     private float originalGravityScale;
+
+    // Health
+    public int CurrentHealth { get; private set; }
 
     private void Awake()
     {
@@ -72,8 +84,12 @@ public class PlatformController : MonoBehaviour
         originalGravityScale = rb.gravityScale;
 
         inputActions = new PlayerActionMap();
+
         moveAction = inputActions.Player.Move;
         jumpAction = inputActions.Player.Jump;
+
+        CurrentHealth = maxHealth;
+        UpdateHealthText();
     }
 
     private void OnEnable()
@@ -96,69 +112,86 @@ public class PlatformController : MonoBehaviour
 
     private void Update()
     {
+        if (isDead)
+            return;
+
         moveInput = moveAction.ReadValue<Vector2>();
 
-        UpdateVerticalDashState();
         CheckGrounded();
+        CheckVerticalDashInput();
+        UpdateVerticalDashState();
+
         ApplyJumpPhysics();
         CheckAttackInput();
-        CheckVerticalDashInput();
     }
 
     private void FixedUpdate()
     {
-        MovePlayer();
+        if (!isDead)
+            MovePlayer();
     }
+
+    // =========================
+    // HEALTH SYSTEM
+    // =========================
+
+    public void ReceberDano(int quantidade)
+    {
+        if (isDead || quantidade <= 0)
+            return;
+
+        CurrentHealth -= quantidade;
+
+        CurrentHealth = Mathf.Clamp(CurrentHealth, 0, maxHealth);
+
+        UpdateHealthText();
+
+        Debug.Log("Vida do jogador: " + CurrentHealth);
+
+        if (CurrentHealth <= 0)
+        {
+            Die();
+        }
+    }
+
+    public void Curar(int quantidade)
+    {
+        if (isDead || quantidade <= 0)
+            return;
+
+        CurrentHealth += quantidade;
+
+        CurrentHealth = Mathf.Clamp(CurrentHealth, 0, maxHealth);
+
+        UpdateHealthText();
+    }
+
+   private void UpdateHealthText()
+{
+    if (healthText != null)
+    {
+        healthText.text = "Vida: " +
+            CurrentHealth + "/" + maxHealth;
+    }
+
+    if (healthSlider != null)
+    {
+        healthSlider.maxValue = maxHealth;
+        healthSlider.value = CurrentHealth;
+    }
+}
+
+    // =========================
+    // ATTACK
+    // =========================
 
     private void CheckAttackInput()
     {
         if (Keyboard.current != null &&
-           (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame))
+            (Keyboard.current.digit1Key.wasPressedThisFrame ||
+             Keyboard.current.numpad1Key.wasPressedThisFrame))
         {
             PerformAttack();
-        }
-    }
-
-    private void CheckVerticalDashInput()
-    {
-        if (Keyboard.current != null &&
-           (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame))
-        {
-            if (!isGrounded && canAirDash)
-            {
-                PerformVerticalDash();
-            }
-        }
-    }
-
-    private void PerformVerticalDash()
-    {
-        canAirDash = false;
-        isJumping = true;
-        verticalDashTimer = verticalDashDuration;
-
-        // Corta a gravidade temporariamente e aplica o impulso vertical de forma instantânea
-        rb.gravityScale = 0f;
-        rb.linearVelocity = new Vector2(rb.linearVelocity.x, verticalDashForce);
-
-        if (anim != null && !string.IsNullOrEmpty(dashTriggerName))
-        {
-            anim.ResetTrigger(dashTriggerName);
-            anim.SetTrigger(dashTriggerName);
-        }
-    }
-
-    private void UpdateVerticalDashState()
-    {
-        if (verticalDashTimer > 0f)
-        {
-            verticalDashTimer -= Time.deltaTime;
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, verticalDashForce);
-
-            if (verticalDashTimer <= 0f)
-            {
-                rb.gravityScale = originalGravityScale;
-            }
         }
     }
 
@@ -171,11 +204,16 @@ public class PlatformController : MonoBehaviour
 
         Vector2 origin = GetAttackOrigin();
         Vector2 size = GetAttackBoxSize();
-        Collider2D[] hitEnemies = Physics2D.OverlapBoxAll(origin, size, 0f, enemyLayer);
+
+        Collider2D[] hitEnemies =
+            Physics2D.OverlapBoxAll(origin, size, 0f, enemyLayer);
 
         foreach (Collider2D enemy in hitEnemies)
         {
-            EnemyController enemyController = enemy.GetComponent<EnemyController>();
+            // Inimigos comuns
+            EnemyController enemyController =
+                enemy.GetComponent<EnemyController>();
+
             if (enemyController == null)
                 enemyController = enemy.GetComponentInParent<EnemyController>();
 
@@ -183,52 +221,93 @@ public class PlatformController : MonoBehaviour
             {
                 enemyController.TakeDamage(attackDamage);
             }
+
+            // Boss
+            BossController bossController =
+                enemy.GetComponent<BossController>();
+
+            if (bossController == null)
+                bossController = enemy.GetComponentInParent<BossController>();
+
+            if (bossController != null)
+            {
+                bossController.TakeDamage(attackDamage);
+            }
         }
     }
 
-    private float GetCharacterHeight()
+    // =========================
+    // VERTICAL DASH
+    // =========================
+
+    private void CheckVerticalDashInput()
     {
-        float scaleY = Mathf.Abs(transform.lossyScale.y);
+        if (Keyboard.current == null)
+            return;
 
-        if (boxCollider != null)
-            return Mathf.Max(0.1f, boxCollider.size.y * scaleY);
+        bool dashPressed =
+            Keyboard.current.digit2Key.wasPressedThisFrame ||
+            Keyboard.current.numpad2Key.wasPressedThisFrame;
 
-        if (spriteRenderer != null && spriteRenderer.sprite != null)
-            return Mathf.Max(0.1f, spriteRenderer.sprite.bounds.size.y * scaleY);
-
-        return 1f;
+        if (dashPressed && !isGrounded && canAirDash &&
+            verticalDashTimer <= 0f)
+        {
+            PerformVerticalDash();
+        }
     }
 
-    private Vector2 GetAttackBoxSize()
+    private void PerformVerticalDash()
     {
-        float height = GetCharacterHeight() * attackHeightMultiplier;
-        return new Vector2(Mathf.Max(0.1f, attackWidth), Mathf.Max(0.1f, height));
+        canAirDash = false;
+        isJumping = false;
+
+        verticalDashTimer = verticalDashDuration;
+
+        rb.gravityScale = 0f;
+
+        rb.linearVelocity = new Vector2(
+            rb.linearVelocity.x,
+            verticalDashForce
+        );
+
+        if (anim != null && !string.IsNullOrEmpty(dashTriggerName))
+        {
+            anim.ResetTrigger(dashTriggerName);
+            anim.SetTrigger(dashTriggerName);
+        }
+
+        Debug.Log("Vertical Dash ativado!");
     }
 
-    private Vector2 GetAttackOrigin()
+    private void UpdateVerticalDashState()
     {
-        bool facingLeft = spriteRenderer != null && spriteRenderer.flipX;
-        float dir = facingLeft ? -1f : 1f;
-        Vector2 size = GetAttackBoxSize();
+        if (verticalDashTimer <= 0f)
+            return;
 
-        float scaleX = Mathf.Abs(transform.lossyScale.x);
-        float scaleY = Mathf.Abs(transform.lossyScale.y);
+        verticalDashTimer -= Time.deltaTime;
 
-        float centerX = boxCollider != null
-            ? transform.position.x + (boxCollider.offset.x * scaleX)
-            : transform.position.x;
+        rb.linearVelocity = new Vector2(
+            rb.linearVelocity.x,
+            verticalDashForce
+        );
 
-        float centerY = boxCollider != null
-            ? transform.position.y + (boxCollider.offset.y * scaleY)
-            : transform.position.y;
-
-        float halfBodyWidth = boxCollider != null
-            ? (boxCollider.size.x * scaleX) * 0.5f
-            : 0.3f;
-
-        float originX = centerX + dir * (halfBodyWidth + forwardOffset + (size.x * 0.5f));
-        return new Vector2(originX, centerY);
+        if (verticalDashTimer <= 0f)
+        {
+            FinalizarDash();
+        }
     }
+
+    private void FinalizarDash()
+    {
+        verticalDashTimer = 0f;
+        rb.gravityScale = originalGravityScale;
+
+        Debug.Log("Dash finalizado!");
+    }
+
+    // =========================
+    // GROUND CHECK
+    // =========================
 
     private void CheckGrounded()
     {
@@ -239,7 +318,18 @@ public class PlatformController : MonoBehaviour
                 groundCheckRadius,
                 groundLayer
             );
-            isGrounded = colliders.Length > 0;
+
+            isGrounded = false;
+
+            foreach (Collider2D col in colliders)
+            {
+                if (col.gameObject != gameObject &&
+                    !col.transform.IsChildOf(transform))
+                {
+                    isGrounded = true;
+                    break;
+                }
+            }
         }
         else
         {
@@ -249,23 +339,30 @@ public class PlatformController : MonoBehaviour
                 1.1f,
                 groundLayer
             );
+
             isGrounded = hit.collider != null;
         }
 
         if (isGrounded)
         {
             canAirDash = true;
-            if (verticalDashTimer <= 0f)
-            {
-                rb.gravityScale = originalGravityScale;
-            }
-        }
 
-        if (anim != null)
+            if (verticalDashTimer > 0f)
+                FinalizarDash();
+
+            if (anim != null)
+                anim.SetBool("Isground", true);
+        }
+        else
         {
-            anim.SetBool("Isground", isGrounded);
+            if (anim != null)
+                anim.SetBool("Isground", false);
         }
     }
+
+    // =========================
+    // MOVEMENT
+    // =========================
 
     private void MovePlayer()
     {
@@ -276,43 +373,56 @@ public class PlatformController : MonoBehaviour
 
         if (anim != null)
         {
-            anim.SetBool("IsWalking", Mathf.Abs(rb.linearVelocity.x) > 0.1f);
+            anim.SetBool(
+                "IsWalking",
+                Mathf.Abs(rb.linearVelocity.x) > 0.1f
+            );
         }
 
         if (spriteRenderer != null)
         {
             if (rb.linearVelocity.x > 0.1f)
-            {
-                spriteRenderer.flipX = false; // Facing right
-            }
+                spriteRenderer.flipX = false;
+
             else if (rb.linearVelocity.x < -0.1f)
-            {
-                spriteRenderer.flipX = true; // Facing left
-            }
+                spriteRenderer.flipX = true;
         }
     }
 
+    // =========================
+    // JUMP
+    // =========================
+
     private void ApplyJumpPhysics()
     {
-        // Não aplica modificadores de queda/salto curto durante o dash vertical
         if (verticalDashTimer > 0f)
             return;
 
         if (rb.linearVelocity.y < 0)
         {
-            rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * Time.deltaTime;
+            rb.linearVelocity += Vector2.up *
+                Physics2D.gravity.y *
+                (fallMultiplier - 1) *
+                Time.deltaTime;
         }
         else if (rb.linearVelocity.y > 0 && !isJumping)
         {
-            rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (lowJumpMultiplier - 1) * Time.deltaTime;
+            rb.linearVelocity += Vector2.up *
+                Physics2D.gravity.y *
+                (lowJumpMultiplier - 1) *
+                Time.deltaTime;
         }
     }
 
     private void OnJumpPerformed(InputAction.CallbackContext context)
     {
-        if (isGrounded)
+        if (isGrounded && !isDead && verticalDashTimer <= 0f)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+            rb.linearVelocity = new Vector2(
+                rb.linearVelocity.x,
+                jumpForce
+            );
+
             isJumping = true;
             canAirDash = true;
         }
@@ -323,42 +433,137 @@ public class PlatformController : MonoBehaviour
         isJumping = false;
     }
 
-    private void OnDrawGizmosSelected()
-    {
-        // Ground check gizmo
-        if (groundCheckPoint != null)
-        {
-            Gizmos.color = isGrounded ? Color.green : Color.red;
-            Gizmos.DrawWireSphere(groundCheckPoint.position, groundCheckRadius);
-        }
-        else
-        {
-            Gizmos.color = isGrounded ? Color.green : Color.red;
-            Gizmos.DrawRay(transform.position, Vector2.down * 1.1f);
-        }
+    // =========================
+    // ATTACK BOX
+    // =========================
 
-        // Front attack rectangle with character height and wider horizontal reach
-        Gizmos.color = Color.yellow;
-        Vector3 origin = GetAttackOrigin();
-        Vector2 size = GetAttackBoxSize();
-        Gizmos.DrawWireCube(origin, new Vector3(size.x, size.y, 0.1f));
+    private float GetCharacterHeight()
+    {
+        float scaleY = Mathf.Abs(transform.lossyScale.y);
+
+        if (boxCollider != null)
+            return Mathf.Max(0.1f, boxCollider.size.y * scaleY);
+
+        if (spriteRenderer != null && spriteRenderer.sprite != null)
+            return Mathf.Max(
+                0.1f,
+                spriteRenderer.sprite.bounds.size.y * scaleY
+            );
+
+        return 1f;
     }
+
+    private Vector2 GetAttackBoxSize()
+    {
+        float height = GetCharacterHeight() * attackHeightMultiplier;
+
+        return new Vector2(
+            Mathf.Max(0.1f, attackWidth),
+            Mathf.Max(0.1f, height)
+        );
+    }
+
+    private Vector2 GetAttackOrigin()
+    {
+        bool facingLeft = spriteRenderer != null &&
+                          spriteRenderer.flipX;
+
+        float dir = facingLeft ? -1f : 1f;
+
+        Vector2 size = GetAttackBoxSize();
+
+        float scaleX = Mathf.Abs(transform.lossyScale.x);
+        float scaleY = Mathf.Abs(transform.lossyScale.y);
+
+        float centerX = boxCollider != null
+            ? transform.position.x + boxCollider.offset.x * scaleX
+            : transform.position.x;
+
+        float centerY = boxCollider != null
+            ? transform.position.y + boxCollider.offset.y * scaleY
+            : transform.position.y;
+
+        float halfBodyWidth = boxCollider != null
+            ? boxCollider.size.x * scaleX * 0.5f
+            : 0.3f;
+
+        float originX = centerX + dir *
+            (halfBodyWidth + forwardOffset + size.x * 0.5f);
+
+        return new Vector2(originX, centerY);
+    }
+
+    // =========================
+    // COINS
+    // =========================
 
     public void ChangeTextCoin()
     {
         coinCounter += 1;
-        coinText.text = coinCounter.ToString() + " Coins";
+
+        if (coinText != null)
+            coinText.text = coinCounter.ToString() + " Coins";
     }
+
+    // =========================
+    // DEATH
+    // =========================
 
     public void Die()
     {
-        Destroy(gameObject);
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        Debug.Log("Jogador morreu!");
+
+        rb.linearVelocity = Vector2.zero;
+
         ReloadCurrentScene();
     }
 
     public void ReloadCurrentScene()
     {
-        string currentSceneName = SceneManager.GetActiveScene().name;
+        string currentSceneName =
+            SceneManager.GetActiveScene().name;
+
         SceneManager.LoadSceneAsync(currentSceneName);
+    }
+
+    // =========================
+    // GIZMOS
+    // =========================
+
+    private void OnDrawGizmosSelected()
+    {
+        if (groundCheckPoint != null)
+        {
+            Gizmos.color = isGrounded ? Color.green : Color.red;
+
+            Gizmos.DrawWireSphere(
+                groundCheckPoint.position,
+                groundCheckRadius
+            );
+        }
+        else
+        {
+            Gizmos.color = isGrounded ? Color.green : Color.red;
+
+            Gizmos.DrawRay(
+                transform.position,
+                Vector2.down * 1.1f
+            );
+        }
+
+        Gizmos.color = Color.yellow;
+
+        Vector3 origin = GetAttackOrigin();
+        Vector2 size = GetAttackBoxSize();
+
+        Gizmos.DrawWireCube(
+            origin,
+            new Vector3(size.x, size.y, 0.1f)
+        );
     }
 }
