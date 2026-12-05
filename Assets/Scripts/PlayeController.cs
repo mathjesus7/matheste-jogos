@@ -525,10 +525,7 @@ public class PlatformController : MonoBehaviour
 
     public void ReloadCurrentScene()
     {
-        string currentSceneName =
-            SceneManager.GetActiveScene().name;
-
-        SceneManager.LoadSceneAsync(currentSceneName);
+        PortaController.ReiniciarDoCheckpoint();
     }
 
     // =========================

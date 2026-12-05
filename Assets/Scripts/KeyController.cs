@@ -5,6 +5,16 @@ public class KeyController : MonoBehaviour
     [SerializeField] private GameObject portao;
     [SerializeField] private AvisoPorta mensagemPorta;
 
+    private void Start()
+    {
+        if (portao != null &&
+            portao.TryGetComponent<PortaController>(out var porta) &&
+            porta.EstaAberta)
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D outro)
     {
         if (!outro.CompareTag("Player"))
