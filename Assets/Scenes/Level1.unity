@@ -602,7 +602,7 @@ MonoBehaviour:
   maxHealth: 100
   healthText: {fileID: 0}
   deathSceneName: Morto
-  deathDelay: 1.5
+  deathDelay: 0
   deathTriggerName: 
   rb: {fileID: 0}
   spriteRenderer: {fileID: 0}
