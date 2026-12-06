@@ -1,4 +1,4 @@
-
+using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
@@ -35,6 +35,11 @@ public class PlatformController : MonoBehaviour
     [Header("Player Health")]
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private TextMeshProUGUI healthText;
+
+    [Header("Death Settings")]
+    [SerializeField] private string deathSceneName = "morto";
+    [SerializeField] private float deathDelay = 1.5f;
+    [SerializeField] private string deathTriggerName = "";   // opcional: trigger da animacao de morte
 
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
@@ -520,7 +525,16 @@ public class PlatformController : MonoBehaviour
 
         rb.linearVelocity = Vector2.zero;
 
-        ReloadCurrentScene();
+        if (anim != null && !string.IsNullOrEmpty(deathTriggerName))
+            anim.SetTrigger(deathTriggerName);
+
+        StartCoroutine(DeathRoutine());
+    }
+
+    private IEnumerator DeathRoutine()
+    {
+        yield return new WaitForSecondsRealtime(deathDelay);
+        SceneManager.LoadScene(deathSceneName);
     }
 
     public void ReloadCurrentScene()
