@@ -1,25 +1,15 @@
 using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class EnemyController : MonoBehaviour
 {
-    public Transform position1;
-    public Transform position2;
-
-    public float velocity;
-
-    private bool seguindoPos1 = true;
-    private Rigidbody2D rb;
-
-    public float minimumDistance;
-    private float targetX;
-
-    private float baseScaleX;
+    [Header("Patrulha")]
+    [Min(0f)] public float velocity = 2f;
+    [SerializeField, Min(0f)] private float distanciaParaCadaLado = 3f;
 
     [Header("Health Settings")]
-    [SerializeField] private int maxHealth = 19;
-    private int currentHealth;
-    public bool isDead { get; private set; } = false;
+    [SerializeField] private int maxHealth = 1;
 
     [Header("Death Animation")]
     [SerializeField] private Animator anim;
@@ -27,110 +17,98 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float deathAnimationDuration = 0.8f;
     [SerializeField] private bool destroyAfterDeath = false;
 
-    void Start()
+    private Rigidbody2D rb;
+    private float centroX;
+    private float baseScaleX;
+    private int direcao = 1;
+    private int currentHealth;
+
+    public bool isDead { get; private set; }
+
+    private void Awake()
     {
-        rb = gameObject.GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody2D>();
+
         if (anim == null)
             anim = GetComponent<Animator>();
 
-        targetX = position1 != null ? position1.position.x : transform.position.x;
-        baseScaleX = Mathf.Abs(transform.localScale.x);
         currentHealth = maxHealth;
     }
 
-    void Update()
+    private void Start()
+    {
+        centroX = rb.position.x;
+        baseScaleX = Mathf.Abs(transform.localScale.x);
+    }
+
+    private void FixedUpdate()
     {
         if (isDead)
-        {
-            StopMovement();
             return;
-        }
 
-        float personagemX = this.gameObject.transform.position.x;
-        float distance = Mathf.Abs(personagemX - targetX);
+        float limiteEsquerdo = centroX - distanciaParaCadaLado;
+        float limiteDireito = centroX + distanciaParaCadaLado;
+        float xAtual = rb.position.x;
 
-        if (distance < minimumDistance)
-        {
-            if (seguindoPos1 && position2 != null)
-            {
-                targetX = position2.position.x;
-            }
-            else if (!seguindoPos1 && position1 != null)
-            {
-                targetX = position1.position.x;
-            }
-            seguindoPos1 = !seguindoPos1;
-        }
+        // Vira quando chega a um passo de física do limite.
+        float margem = velocity * Time.fixedDeltaTime;
 
-        if (personagemX > targetX)
-        {
-            rb.linearVelocity = new Vector2(-velocity, rb.linearVelocity.y);
-            transform.localScale = new Vector3(-baseScaleX, transform.localScale.y, transform.localScale.z);
-        }
-        else
-        {
-            rb.linearVelocity = new Vector2(velocity, rb.linearVelocity.y);
-            transform.localScale = new Vector3(baseScaleX, transform.localScale.y, transform.localScale.z);
-        }
+        if (direcao == 1 && xAtual >= limiteDireito - margem)
+            direcao = -1;
+        else if (direcao == -1 && xAtual <= limiteEsquerdo + margem)
+            direcao = 1;
+
+        rb.linearVelocity = new Vector2(direcao * velocity, rb.linearVelocity.y);
+
+        Vector3 escala = transform.localScale;
+        escala.x = baseScaleX * direcao;
+        transform.localScale = escala;
     }
 
     public void TakeDamage(int damage)
     {
-        if (isDead) return;
+        if (isDead || damage <= 0)
+            return;
 
-        currentHealth -= damage;
-        Debug.Log($"{gameObject.name} recebeu {damage} de dano. Vida restante: {currentHealth}");
+        currentHealth = Mathf.Max(0, currentHealth - damage);
+        Debug.Log($"{name} recebeu {damage} de dano. Vida restante: {currentHealth}");
 
-        if (currentHealth <= 0)
-        {
+        if (currentHealth == 0)
             Die();
-        }
     }
 
     private void Die()
     {
-        if (isDead) return;
-        isDead = true;
+        if (isDead)
+            return;
 
+        isDead = true;
         StopMovement();
 
-        // Desativa colliders (físicos e triggers) para não causar mais dano ao jogador
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
         {
             col.enabled = false;
         }
 
-        if (anim != null && !string.IsNullOrEmpty(dieTriggerName))
-        {
-            anim.SetTrigger(dieTriggerName);
-        }
+        if (anim != null)
+            anim.Play("Base Layer.die", 0, 0f);
+    }
 
-        StartCoroutine(FreezeLastSpriteRoutine());
+    private void StopMovement()
+    {
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        rb.bodyType = RigidbodyType2D.Kinematic;
     }
 
     private IEnumerator FreezeLastSpriteRoutine()
     {
         yield return new WaitForSeconds(deathAnimationDuration);
 
-        // Congela o Animator no último frame da animação de morte
         if (anim != null)
-        {
             anim.enabled = false;
-        }
 
         if (destroyAfterDeath)
-        {
             Destroy(gameObject);
-        }
-    }
-
-    private void StopMovement()
-    {
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector2.zero;
-            rb.angularVelocity = 0f;
-            rb.bodyType = RigidbodyType2D.Kinematic;
-        }
     }
 }
