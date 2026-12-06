@@ -219,7 +219,7 @@ MonoBehaviour:
   velocity: 2
   distanciaParaCadaLado: 3
   maxHealth: 1
-  anim: {fileID: 0}
+  anim: {fileID: 830305597911389449}
   dieTriggerName: Die
   deathAnimationDuration: 0.8
   destroyAfterDeath: 0

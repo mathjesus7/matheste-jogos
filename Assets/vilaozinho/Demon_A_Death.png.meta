@@ -127,7 +127,7 @@ TextureImporter:
         height: 22
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 0, y: 2, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -143,8 +143,8 @@ TextureImporter:
       name: Demon_A_Death_3
       rect:
         serializedVersion: 2
-        x: 331
-        y: 37
+        x: 330
+        y: 43
         width: 36
         height: 22
       alignment: 0
@@ -171,7 +171,7 @@ TextureImporter:
         height: 22
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 0, y: 2, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -188,11 +188,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 234
-        y: 42
+        y: 44
         width: 36
         height: 22
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.45165804, y: 0.7745377}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

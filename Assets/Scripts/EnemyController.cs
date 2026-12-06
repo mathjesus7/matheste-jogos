@@ -13,8 +13,6 @@ public class EnemyController : MonoBehaviour
 
     [Header("Death Animation")]
     [SerializeField] private Animator anim;
-    [SerializeField] private string dieTriggerName = "Die";
-    [SerializeField] private float deathAnimationDuration = 0.8f;
     [SerializeField] private bool destroyAfterDeath = false;
 
     private Rigidbody2D rb;
@@ -79,19 +77,21 @@ public class EnemyController : MonoBehaviour
 
     private void Die()
     {
-        if (isDead)
-            return;
-
+        if (isDead) return;
         isDead = true;
-        StopMovement();
 
-        foreach (Collider2D col in GetComponentsInChildren<Collider2D>())
+        foreach (Collider2D col in GetComponentsInChildren<Collider2D>(true))
         {
             col.enabled = false;
         }
 
+        StopMovement();
+
         if (anim != null)
-            anim.Play("Base Layer.die", 0, 0f);
+            anim.Play("Base Layer.enemydie", 0, 0f);
+
+        if (destroyAfterDeath)
+            StartCoroutine(SumirAposMorte());
     }
 
     private void StopMovement()
@@ -101,14 +101,43 @@ public class EnemyController : MonoBehaviour
         rb.bodyType = RigidbodyType2D.Kinematic;
     }
 
-    private IEnumerator FreezeLastSpriteRoutine()
+    private IEnumerator SumirAposMorte()
     {
-        yield return new WaitForSeconds(deathAnimationDuration);
+        yield return new WaitForSeconds(1f);
 
+        // Se a animação de morte ainda estiver tocando, espera terminar.
         if (anim != null)
-            anim.enabled = false;
+        {
+            var estado = anim.GetCurrentAnimatorStateInfo(0);
 
-        if (destroyAfterDeath)
-            Destroy(gameObject);
+            while (estado.IsName("Base Layer.enemydie") &&
+                estado.normalizedTime < 1f)
+            {
+                yield return null;
+                estado = anim.GetCurrentAnimatorStateInfo(0);
+            }
+        }
+
+        var sprite = GetComponentInChildren<SpriteRenderer>();
+
+        if (sprite != null)
+        {
+            Color corInicial = sprite.color;
+            float duracao = 0.5f;
+            float tempo = 0f;
+
+            while (tempo < duracao)
+            {
+                tempo += Time.deltaTime;
+
+                Color cor = corInicial;
+                cor.a = Mathf.Lerp(corInicial.a, 0f, tempo / duracao);
+                sprite.color = cor;
+
+                yield return null;
+            }
+        }
+
+        Destroy(gameObject);
     }
 }

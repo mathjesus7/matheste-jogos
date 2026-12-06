@@ -68,7 +68,7 @@ public class PortaController : MonoBehaviour
         trocandoCena = false;
         aguardarSoltarEspaco = true;
 
-        var personagem = FindFirstObjectByType<PlatformController>();
+        var personagem = FindAnyObjectByType<PlatformController>();
 
         if (personagem == null || pontoDeChegada == null)
         {
