@@ -5176,6 +5176,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   playerTransform: {fileID: 155564335}
+  seguirY: 1
+  limitarX: 0
+  minX: 0
+  maxX: 0
+  limitarY: 0
+  minY: 0
+  maxY: 0
+  centroArena: {fileID: 0}
+  travadoNaArena: 0
+  suavizacao: 5
 --- !u!1001 &1758734024
 PrefabInstance:
   m_ObjectHideFlags: 0
