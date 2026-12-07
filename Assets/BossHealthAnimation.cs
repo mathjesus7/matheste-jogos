@@ -31,6 +31,7 @@ public class BossPerseguidor : MonoBehaviour
     [SerializeField] private float limiteDireito = 8f;
 
     [Header("Ataque")]
+    [SerializeField, Min(1)] private int danoDoBoss = 1;     // vidas tiradas por golpe
     [SerializeField] private float alcanceAtaque = 2f;      // além da borda do boss
     [SerializeField] private float alturaAtaque = 1.5f;
     [SerializeField] private float ajusteAlturaAtaque = 0f; // sobe ou desce a área
@@ -48,11 +49,11 @@ public class BossPerseguidor : MonoBehaviour
     [SerializeField] private Color corAviso = Color.yellow;
     [SerializeField] private Color corDano = Color.red;
 
-    [Header("Animator (deixe vazio se não tiver)")]
-    [SerializeField] private string parametroAndando = "";  // Bool
-    [SerializeField] private string triggerAviso = "";      // Trigger
-    [SerializeField] private string triggerAtaque = "";     // Trigger
-    [SerializeField] private string triggerMorte = "";      // Trigger
+    [Header("Animações (nome do estado no Animator)")]
+    [SerializeField] private string animParado = "bossfinal idle";
+    [SerializeField] private string animAndando = "Walkfinalboss";
+    [SerializeField] private string animAtaque = "atackfinalboss";
+    [SerializeField] private string animMorte = "morrerfinalboss";
 
     [Header("Morte")]
     [SerializeField] private float tempoParaSumir = 1.5f;
@@ -68,6 +69,8 @@ public class BossPerseguidor : MonoBehaviour
     private float proximoAtaque;
     private float fimFlashDano;
     private bool avisando;
+    private bool golpeando;
+    private string animacaoAtual = "";
     private Color corOriginal = Color.white;
 
     private bool EmFase2 => usarFase2 && vidaAtual <= vidaMaxima * vidaParaFase2;
@@ -103,8 +106,12 @@ public class BossPerseguidor : MonoBehaviour
 
     private void Start()
     {
-        if (player == null)
+        // Garante que é o player da cena, e não um prefab arrastado no campo.
+        if (player == null || !player.gameObject.scene.IsValid())
             player = FindAnyObjectByType<PlatformController>();
+
+        if (player == null)
+            Debug.LogError("BossPerseguidor: não achei o PlatformController na cena.");
     }
 
     private void FixedUpdate()
@@ -124,6 +131,10 @@ public class BossPerseguidor : MonoBehaviour
 
                 float dx = playerX - corpo.bounds.center.x;
 
+                // Encara o player sempre, menos no instante do golpe.
+                if (!golpeando && Mathf.Abs(dx) > 0.1f)
+                    direcao = dx > 0f ? 1 : -1;
+
                 if (estado == Estado.Esperando &&
                     Mathf.Abs(dx) <= distanciaAtivacao)
                 {
@@ -135,8 +146,9 @@ public class BossPerseguidor : MonoBehaviour
             }
         }
 
-        if (anim != null && !string.IsNullOrEmpty(parametroAndando))
-            anim.SetBool(parametroAndando, andando);
+        // Ataque e morte têm prioridade sobre andar e ficar parado.
+        if (estado != Estado.Atacando && estado != Estado.Morto)
+            Tocar(andando ? animAndando : animParado);
     }
 
     private void Ativar()
@@ -151,9 +163,6 @@ public class BossPerseguidor : MonoBehaviour
     // Retorna true se o boss andou neste passo da física.
     private bool Perseguir(float dx)
     {
-        if (Mathf.Abs(dx) > 0.1f)
-            Virar(dx > 0f ? 1 : -1);
-
         // Espaço livre entre a borda do boss e a borda do player.
         Collider2D corpoPlayer = player.GetComponent<Collider2D>();
         float metadePlayer = corpoPlayer != null ? corpoPlayer.bounds.extents.x : 0f;
@@ -194,12 +203,15 @@ public class BossPerseguidor : MonoBehaviour
         return Mathf.Abs(velocidadeX) > 0.01f;
     }
 
-    private void Virar(int novaDirecao)
+    private void AtualizarFlip()
     {
-        direcao = novaDirecao;
+        bool virar = (direcao > 0) != spriteOlhaParaDireita;
 
-        if (spriteRenderer != null)
-            spriteRenderer.flipX = (direcao > 0) != spriteOlhaParaDireita;
+        // Scale X negativo já espelha o desenho, então compensa.
+        if (transform.lossyScale.x < 0f)
+            virar = !virar;
+
+        spriteRenderer.flipX = virar;
     }
 
     private IEnumerator Atacar()
@@ -209,12 +221,12 @@ public class BossPerseguidor : MonoBehaviour
 
         // 1) Aviso: a direção fica travada, então dá para desviar.
         avisando = true;
-        DispararTrigger(triggerAviso);
+        Tocar(animAtaque); // começa junto com o aviso
         yield return new WaitForSeconds(tempoAviso / Ritmo);
         avisando = false;
 
         // 2) Golpe: acerta no máximo uma vez.
-        DispararTrigger(triggerAtaque);
+        golpeando = true;
 
         bool acertou = false;
         float tempo = 0f;
@@ -228,8 +240,14 @@ public class BossPerseguidor : MonoBehaviour
             yield return new WaitForFixedUpdate();
         }
 
+        golpeando = false;
+
+        Debug.Log(acertou ? "Boss ACERTOU o player" : "Boss ERROU o golpe");
+
         // 3) Recuperação: o boss fica vulnerável e parado.
-        yield return new WaitForSeconds(tempoRecuperacao / Ritmo);
+        yield return new WaitForSeconds(tempoRecuperacao / Ritmo * 0.5f);
+        Tocar(animParado);
+        yield return new WaitForSeconds(tempoRecuperacao / Ritmo * 0.5f);
 
         proximoAtaque = Time.time + intervaloAtaque / Ritmo;
         estado = Estado.Perseguindo;
@@ -246,7 +264,10 @@ public class BossPerseguidor : MonoBehaviour
 
             if (alvo != null)
             {
-                alvo.ReceberDano(1);
+                // O player perde 1 vida por chamada, então repete.
+                for (int i = 0; i < danoDoBoss; i++)
+                    alvo.ReceberDano(1);
+
                 return true;
             }
         }
@@ -262,11 +283,16 @@ public class BossPerseguidor : MonoBehaviour
         // Vai do centro do boss até além da borda da frente.
         float largura = limites.extents.x + alcanceAtaque;
 
-        tamanho = new Vector2(largura, alturaAtaque);
+        // Cobre dos pés ao topo do boss, com folga abaixo dos pés.
+        float baixo = limites.min.y - alturaAtaque * 0.5f + ajusteAlturaAtaque;
+        float cima = limites.min.y +
+            Mathf.Max(alturaAtaque, limites.size.y) + ajusteAlturaAtaque;
+
+        tamanho = new Vector2(largura, cima - baixo);
 
         centro = new Vector2(
             limites.center.x + direcao * largura * 0.5f,
-            limites.center.y + ajusteAlturaAtaque
+            (baixo + cima) * 0.5f
         );
     }
 
@@ -306,7 +332,7 @@ public class BossPerseguidor : MonoBehaviour
         if (barraDeVida != null)
             barraDeVida.gameObject.SetActive(false);
 
-        DispararTrigger(triggerMorte);
+        Tocar(animMorte);
         aoMorrer?.Invoke();
 
         StartCoroutine(CarregarCenaFinal());
@@ -325,6 +351,9 @@ public class BossPerseguidor : MonoBehaviour
         if (spriteRenderer == null || estado == Estado.Morto)
             return;
 
+        // Aqui, depois do Animator, para o flip não ser desfeito.
+        AtualizarFlip();
+
         if (Time.time < fimFlashDano)
             spriteRenderer.color = corDano;
         else if (avisando)
@@ -333,10 +362,18 @@ public class BossPerseguidor : MonoBehaviour
             spriteRenderer.color = corOriginal;
     }
 
-    private void DispararTrigger(string nome)
+    private void Tocar(string nome)
     {
-        if (anim != null && !string.IsNullOrEmpty(nome))
-            anim.SetTrigger(nome);
+        if (anim == null || string.IsNullOrEmpty(nome) || nome == animacaoAtual)
+            return;
+
+        animacaoAtual = nome;
+        int hash = Animator.StringToHash(nome);
+
+        if (anim.HasState(0, hash))
+            anim.Play(hash, 0, 0f);
+        else
+            Debug.LogWarning("Boss: não existe o estado '" + nome + "' no Animator.");
     }
 
     private void OnDrawGizmosSelected()
@@ -348,6 +385,18 @@ public class BossPerseguidor : MonoBehaviour
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireCube(centro, tamanho);
+
+        // Linha rosa: onde o boss acha que o player está.
+        if (Application.isPlaying && player != null)
+        {
+            Collider2D alvo = player.GetComponent<Collider2D>();
+            Vector3 ponto = alvo != null
+                ? alvo.bounds.center
+                : player.transform.position;
+
+            Gizmos.color = Color.magenta;
+            Gizmos.DrawLine(corpo.bounds.center, ponto);
+        }
 
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(transform.position, distanciaAtivacao);

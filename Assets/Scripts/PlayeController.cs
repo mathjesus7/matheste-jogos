@@ -252,6 +252,16 @@ public class PlatformController : MonoBehaviour
             if (boss != null && atingidos.Add(boss))
                 boss.TakeDamage(attackDamage);
         }
+
+        // BossPerseguidor: procurado em todas as Layers.
+        foreach (Collider2D col in Physics2D.OverlapBoxAll(origin, size, 0f))
+        {
+            BossPerseguidor perseguidorBoss =
+                col.GetComponentInParent<BossPerseguidor>();
+
+            if (perseguidorBoss != null && atingidos.Add(perseguidorBoss))
+                perseguidorBoss.TakeDamage(attackDamage);
+        }
     }
 
     // =========================
