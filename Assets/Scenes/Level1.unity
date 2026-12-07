@@ -4567,6 +4567,7 @@ GameObject:
   - component: {fileID: 1686128189}
   - component: {fileID: 1686128188}
   - component: {fileID: 1686128193}
+  - component: {fileID: 1686128194}
   m_Layer: 3
   m_Name: EnemyAttacker
   m_TagString: Untagged
@@ -4719,7 +4720,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1219578371768908172, guid: 0822f7b880aed8d4598da01c083af3a8, type: 3}
-  m_Color: {r: 0.80718017, g: 0.4660377, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -4784,6 +4785,44 @@ MonoBehaviour:
   imagemComecaViradaParaDireita: 1
   rb: {fileID: 1686128190}
   colisor: {fileID: 1686128189}
+--- !u!114 &1686128194
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1686128187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74d73fd39dba2dd4a99437bf28317800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossController
+  vidaMaxima: 500
+  vidaAtual: 0
+  barraDeVida: {fileID: 0}
+  tempoParaDestruir: 2
+  player: {fileID: 155564335}
+  distanciaDeteccao: 12
+  distanciaAtaque: 2
+  toleranciaAltura: 2
+  velocidade: 3
+  dano: 20
+  tempoPreparacao: 0.5
+  velocidadeInvestida: 10
+  duracaoInvestida: 0.35
+  distanciaMaximaDano: 2.5
+  velocidadeRecuo: 7
+  duracaoRecuo: 0.3
+  pausaDepoisDoGolpe: 0.2
+  tempoEntreAtaques: 2
+  animator: {fileID: 0}
+  animacaoAndando: Andando
+  triggerAtaque: Atacar
+  triggerMorte: Morrer
+  spriteRenderer: {fileID: 0}
+  imagemComecaViradaParaDireita: 1
+  rb: {fileID: 0}
+  colisor: {fileID: 0}
 --- !u!1001 &1695810929
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5559,6 +5598,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1923019819}
   - component: {fileID: 1923019820}
+  - component: {fileID: 1923019821}
+  - component: {fileID: 1923019822}
+  - component: {fileID: 1923019823}
   m_Layer: 3
   m_Name: Circle
   m_TagString: Untagged
@@ -5641,6 +5683,83 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1923019821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923019818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14bd10fba99303949b78f6589bdf707d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+--- !u!114 &1923019822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923019818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74d73fd39dba2dd4a99437bf28317800, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  vidaMaxima: 500
+  vidaAtual: 0
+  barraDeVida: {fileID: 0}
+  tempoParaDestruir: 2
+  player: {fileID: 0}
+  distanciaDeteccao: 12
+  distanciaAtaque: 2
+  toleranciaAltura: 2
+  velocidade: 3
+  dano: 20
+  tempoPreparacao: 0.5
+  velocidadeInvestida: 10
+  duracaoInvestida: 0.35
+  distanciaMaximaDano: 2.5
+  velocidadeRecuo: 7
+  duracaoRecuo: 0.3
+  pausaDepoisDoGolpe: 0.2
+  tempoEntreAtaques: 2
+  animator: {fileID: 0}
+  animacaoAndando: Andando
+  triggerAtaque: Atacar
+  triggerMorte: Morrer
+  spriteRenderer: {fileID: 0}
+  imagemComecaViradaParaDireita: 1
+  rb: {fileID: 0}
+  colisor: {fileID: 0}
+--- !u!50 &1923019823
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1923019818}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0
 --- !u!1 &1926028322
 GameObject:
   m_ObjectHideFlags: 0
@@ -5973,6 +6092,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 938256409319945710, guid: 4de160d3da6efed4f87f5a96b762872e, type: 3}
+      propertyPath: m_Constraints
+      value: 4
+      objectReference: {fileID: 0}
     - target: {fileID: 3238972401090431388, guid: 4de160d3da6efed4f87f5a96b762872e, type: 3}
       propertyPath: m_SortingOrder
       value: -1

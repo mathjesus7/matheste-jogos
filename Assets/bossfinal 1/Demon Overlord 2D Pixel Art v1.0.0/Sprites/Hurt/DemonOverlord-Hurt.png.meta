@@ -1,0 +1,403 @@
+fileFormatVersion: 2
+guid: 7da5848e84dc6a74292123a23e821c0a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3119469064107648248
+    second: DemonOverlord-Hurt_0
+  - first:
+      213: 5167996287972882710
+    second: DemonOverlord-Hurt_1
+  - first:
+      213: -3732738399178609631
+    second: DemonOverlord-Hurt_2
+  - first:
+      213: -3797218290821186948
+    second: DemonOverlord-Hurt_3
+  - first:
+      213: -5392804110317526370
+    second: DemonOverlord-Hurt_4
+  - first:
+      213: 1675782088866401049
+    second: DemonOverlord-Hurt_5
+  - first:
+      213: -5381392690802704351
+    second: DemonOverlord-Hurt_6
+  - first:
+      213: 1388757192685013551
+    second: DemonOverlord-Hurt_7
+  - first:
+      213: 4668484841917472205
+    second: DemonOverlord-Hurt_8
+  - first:
+      213: 1368656092463157799
+    second: DemonOverlord-Hurt_9
+  - first:
+      213: -7552337191410827322
+    second: DemonOverlord-Hurt_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_0
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 23
+        width: 199
+        height: 201
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f4e4fd06949a4b20800000000000000
+      internalID: 3119469064107648248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_1
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 19
+        width: 209
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61939212e3968b740800000000000000
+      internalID: 5167996287972882710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_2
+      rect:
+        serializedVersion: 2
+        x: 532
+        y: 200
+        width: 24
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12caf7de336a23cc0800000000000000
+      internalID: -3732738399178609631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_3
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 18
+        width: 210
+        height: 192
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7abcf045129d4bc0800000000000000
+      internalID: -3797218290821186948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_4
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 19
+        width: 219
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e92e145eb39e825b0800000000000000
+      internalID: -5392804110317526370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_5
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 188
+        width: 22
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91b08df5ee2914710800000000000000
+      internalID: 1675782088866401049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_6
+      rect:
+        serializedVersion: 2
+        x: 1648
+        y: 18
+        width: 221
+        height: 194
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12042db0cd37155b0800000000000000
+      internalID: -5381392690802704351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_7
+      rect:
+        serializedVersion: 2
+        x: 1965
+        y: 18
+        width: 233
+        height: 198
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2a424d0f4bd54310800000000000000
+      internalID: 1388757192685013551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_8
+      rect:
+        serializedVersion: 2
+        x: 2286
+        y: 18
+        width: 223
+        height: 201
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcd59c1aa3ac9c040800000000000000
+      internalID: 4668484841917472205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_9
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 161
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 722d0f2f6717ef210800000000000000
+      internalID: 1368656092463157799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DemonOverlord-Hurt_10
+      rect:
+        serializedVersion: 2
+        x: 1322
+        y: 19
+        width: 216
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cf7cf1a655b03790800000000000000
+      internalID: -7552337191410827322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      DemonOverlord-Hurt_0: 3119469064107648248
+      DemonOverlord-Hurt_1: 5167996287972882710
+      DemonOverlord-Hurt_10: -7552337191410827322
+      DemonOverlord-Hurt_2: -3732738399178609631
+      DemonOverlord-Hurt_3: -3797218290821186948
+      DemonOverlord-Hurt_4: -5392804110317526370
+      DemonOverlord-Hurt_5: 1675782088866401049
+      DemonOverlord-Hurt_6: -5381392690802704351
+      DemonOverlord-Hurt_7: 1388757192685013551
+      DemonOverlord-Hurt_8: 4668484841917472205
+      DemonOverlord-Hurt_9: 1368656092463157799
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

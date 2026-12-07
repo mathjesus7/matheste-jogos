@@ -615,4 +615,8 @@ public class PlatformController : MonoBehaviour
             new Vector3(size.x, size.y, 0.1f)
         );
     }
+    public void TakeDamage(int dano)
+    {
+        ReceberDano(dano);
+    }
 }
