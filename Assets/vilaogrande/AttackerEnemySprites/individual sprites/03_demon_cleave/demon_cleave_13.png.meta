@@ -1,16 +1,16 @@
 fileFormatVersion: 2
-guid: b3c35099c8604064bb9c48524bba975a
+guid: 4449f3f33a5340649a882c643ea897d3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 140490405473307179
-    second: demon_cleave_14_0
+      213: 5777389114641315368
+    second: demon_cleave_13_0
   - first:
-      213: 3140519198187048157
-    second: demon_cleave_14_1
+      213: -1765075146309331719
+    second: demon_cleave_13_1
   - first:
-      213: -6742548836485775017
-    second: demon_cleave_14_2
+      213: -3021844221678992963
+    second: demon_cleave_13_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -106,67 +106,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: demon_cleave_14_0
+      name: demon_cleave_13_1
       rect:
         serializedVersion: 2
-        x: 100
-        y: 68
-        width: 13
-        height: 34
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: b2a4698874f13f100800000000000000
-      internalID: 140490405473307179
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: demon_cleave_14_1
-      rect:
-        serializedVersion: 2
-        x: 101
+        x: 79
         y: 0
-        width: 79
-        height: 90
+        width: 101
+        height: 104
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ddccb32529d559b20800000000000000
-      internalID: 3140519198187048157
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: demon_cleave_14_2
-      rect:
-        serializedVersion: 2
-        x: 145
-        y: 69
-        width: 12
-        height: 35
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 751ca888e87ad62a0800000000000000
-      internalID: -6742548836485775017
+      spriteID: 9f49c5691813187e0800000000000000
+      internalID: -1765075146309331719
       vertices: []
       indices: 
       edges: []
@@ -175,7 +131,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 54c9b00b2478e1e409af3a5080742c9e
     internalID: 0
     vertices: []
     indices: 
@@ -185,9 +141,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      demon_cleave_14_0: 140490405473307179
-      demon_cleave_14_1: 3140519198187048157
-      demon_cleave_14_2: -6742548836485775017
+      demon_cleave_13_0: 5777389114641315368
+      demon_cleave_13_1: -1765075146309331719
+      demon_cleave_13_2: -3021844221678992963
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

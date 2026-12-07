@@ -203,41 +203,32 @@ public class PlatformController : MonoBehaviour
     private void PerformAttack()
     {
         if (anim != null && !string.IsNullOrEmpty(attackTriggerName))
-        {
             anim.SetTrigger(attackTriggerName);
-        }
 
         Vector2 origin = GetAttackOrigin();
         Vector2 size = GetAttackBoxSize();
 
-        Collider2D[] hitEnemies =
-            Physics2D.OverlapBoxAll(origin, size, 0f, enemyLayer);
+        Collider2D[] hitEnemies = Physics2D.OverlapBoxAll(
+            origin, size, 0f, enemyLayer
+        );
+
+        // Cada inimigo recebe dano apenas uma vez por golpe,
+        // mesmo que tenha mais de um collider.
+        var atingidos = new System.Collections.Generic.HashSet<MonoBehaviour>();
 
         foreach (Collider2D enemy in hitEnemies)
         {
-            // Inimigos comuns
-            EnemyController enemyController =
-                enemy.GetComponent<EnemyController>();
+            EnemyController patrulheiro = enemy.GetComponentInParent<EnemyController>();
+            if (patrulheiro != null && atingidos.Add(patrulheiro))
+                patrulheiro.TakeDamage(attackDamage);
 
-            if (enemyController == null)
-                enemyController = enemy.GetComponentInParent<EnemyController>();
+            EnemyAttacker perseguidor = enemy.GetComponentInParent<EnemyAttacker>();
+            if (perseguidor != null && atingidos.Add(perseguidor))
+                perseguidor.TakeDamage(attackDamage);
 
-            if (enemyController != null)
-            {
-                enemyController.TakeDamage(attackDamage);
-            }
-
-            // Boss
-            BossController bossController =
-                enemy.GetComponent<BossController>();
-
-            if (bossController == null)
-                bossController = enemy.GetComponentInParent<BossController>();
-
-            if (bossController != null)
-            {
-                bossController.TakeDamage(attackDamage);
-            }
+            BossController boss = enemy.GetComponentInParent<BossController>();
+            if (boss != null && atingidos.Add(boss))
+                boss.TakeDamage(attackDamage);
         }
     }
 

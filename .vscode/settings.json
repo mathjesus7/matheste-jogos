@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "matheste-jogos1.slnx"
+    "dotnet.defaultSolution": "matheste-jogos.slnx"
 }
