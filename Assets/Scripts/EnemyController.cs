@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 
@@ -20,6 +21,8 @@ public class EnemyController : MonoBehaviour
     private float baseScaleX;
     private int direcao = 1;
     private int currentHealth;
+
+    private bool playerDentro;
 
     public bool isDead { get; private set; }
 
@@ -48,7 +51,6 @@ public class EnemyController : MonoBehaviour
         float limiteDireito = centroX + distanciaParaCadaLado;
         float xAtual = rb.position.x;
 
-        // Vira quando chega a um passo de física do limite.
         float margem = velocity * Time.fixedDeltaTime;
 
         if (direcao == 1 && xAtual >= limiteDireito - margem)
@@ -56,12 +58,63 @@ public class EnemyController : MonoBehaviour
         else if (direcao == -1 && xAtual <= limiteEsquerdo + margem)
             direcao = 1;
 
-        rb.linearVelocity = new Vector2(direcao * velocity, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(
+            direcao * velocity,
+            rb.linearVelocity.y
+        );
 
         Vector3 escala = transform.localScale;
         escala.x = baseScaleX * direcao;
         transform.localScale = escala;
     }
+
+    // =========================
+    // DANO AO JOGADOR
+    // =========================
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        VerificarContatoComJogador(collision.gameObject);
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
+            playerDentro = false;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        VerificarContatoComJogador(other.gameObject);
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (other.CompareTag("Player"))
+            playerDentro = false;
+    }
+
+    private void VerificarContatoComJogador(GameObject objeto)
+    {
+        if (isDead || playerDentro)
+            return;
+
+        PlatformController player =
+            objeto.GetComponentInParent<PlatformController>();
+
+        if (player == null)
+            return;
+
+        playerDentro = true;
+
+        Debug.Log(name + " atingiu o jogador!");
+
+        player.ReceberDano(1);
+    }
+
+    // =========================
+    // RECEBER DANO
+    // =========================
 
     public void TakeDamage(int damage)
     {
@@ -69,15 +122,24 @@ public class EnemyController : MonoBehaviour
             return;
 
         currentHealth = Mathf.Max(0, currentHealth - damage);
-        Debug.Log($"{name} recebeu {damage} de dano. Vida restante: {currentHealth}");
+
+        Debug.Log(
+            $"{name} recebeu {damage} de dano. Vida restante: {currentHealth}"
+        );
 
         if (currentHealth == 0)
             Die();
     }
 
+    // =========================
+    // MORTE
+    // =========================
+
     private void Die()
     {
-        if (isDead) return;
+        if (isDead)
+            return;
+
         isDead = true;
 
         foreach (Collider2D col in GetComponentsInChildren<Collider2D>(true))
@@ -105,7 +167,6 @@ public class EnemyController : MonoBehaviour
     {
         yield return new WaitForSeconds(1f);
 
-        // Se a animação de morte ainda estiver tocando, espera terminar.
         if (anim != null)
         {
             var estado = anim.GetCurrentAnimatorStateInfo(0);
