@@ -646,7 +646,12 @@ MonoBehaviour:
   attackTriggerName: Attack
   maxLives: 5
   healthText: {fileID: 0}
-  lifeIcons: []
+  lifeIcons:
+  - {fileID: 290265545}
+  - {fileID: 1907859423}
+  - {fileID: 1750262593}
+  - {fileID: 901125175}
+  - {fileID: 1508767857}
   deathSceneName: morto
   deathDelay: 1.5
   deathTriggerName: 
@@ -6121,8 +6126,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2065821019}
-  - component: {fileID: 2065821021}
   - component: {fileID: 2065821020}
+  - component: {fileID: 2065821021}
   m_Layer: 0
   m_Name: DeathZone
   m_TagString: Untagged
@@ -6175,7 +6180,7 @@ BoxCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -6200,9 +6205,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 2065821018}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b23583dcff0d17242a5b6ed1b16166d7, type: 3}
+  m_Script: {fileID: 11500000, guid: 2f9d2672da713ee468406a01ec52e9e4, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Spike
+  m_EditorClassIdentifier: Assembly-CSharp::VoidZone
+  pontoInicial: {fileID: 178846070}
 --- !u!1001 &2065891779
 PrefabInstance:
   m_ObjectHideFlags: 0
