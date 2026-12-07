@@ -25,8 +25,12 @@ public class MortoScene : MonoBehaviour
     [SerializeField] private TMP_FontAsset fonte;          // opcional
     [SerializeField] private float zoomFinal = 1.15f;
 
-    [Header("Som (opcional)")]
-    [SerializeField] private AudioClip somMorte;
+    [Header("Sons")]
+    [SerializeField] private AudioClip somMorte;   // quando o personagem morre
+    [SerializeField] private AudioClip somTela;    // quando o texto MORTO aparece
+    [SerializeField, Range(0f, 1f)] private float volume = 1f;
+
+    private AudioSource audioSource;
 
     private RawImage foto;
     private Image faixa, flash, fade;
@@ -56,8 +60,7 @@ public class MortoScene : MonoBehaviour
         Time.timeScale = slowTimeScale;
         Time.fixedDeltaTime = fixedDeltaOriginal * slowTimeScale;
 
-        if (somMorte != null)
-            gameObject.AddComponent<AudioSource>().PlayOneShot(somMorte);
+        TocarSom(somMorte, "Som Morte");
 
         yield return new WaitForSecondsRealtime(slowDuration);
 
@@ -79,6 +82,7 @@ public class MortoScene : MonoBehaviour
         Time.timeScale = 0f;
 
         // 3. Flash, faixa, texto e zoom
+        TocarSom(somTela, "Som Tela");
         float t = 0f;
         while (true)
         {
@@ -103,6 +107,25 @@ public class MortoScene : MonoBehaviour
         }
 
         ReiniciarFase();
+    }
+
+    private void TocarSom(AudioClip clip, string campo)
+    {
+        if (clip == null)
+        {
+            Debug.LogWarning("MortoScene: o campo '" + campo + "' esta vazio.");
+            return;
+        }
+
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 0f;           // som 2D
+            audioSource.ignoreListenerPause = true;  // toca mesmo com audio pausado
+        }
+
+        audioSource.PlayOneShot(clip, volume);
     }
 
     // Tambem pode ser ligado ao OnClick de um botao da UI.
