@@ -1,8 +1,5 @@
-
-using System.Collections;
 using UnityEngine;
 using TMPro;
-using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
@@ -41,8 +38,6 @@ public class PlatformController : MonoBehaviour
     [SerializeField] private Image[] lifeIcons;
 
     [Header("Death Settings")]
-    [SerializeField] private string deathSceneName = "morto";
-    [SerializeField] private float deathDelay = 1.5f;
     [SerializeField] private string deathTriggerName = "";
 
     [Header("References")]
@@ -557,18 +552,27 @@ public class PlatformController : MonoBehaviour
 
         Debug.Log("Jogador morreu!");
 
+        // Se morrer no meio do dash, devolve a gravidade
+        if (verticalDashTimer > 0f)
+            FinalizarDash();
+
         rb.linearVelocity = Vector2.zero;
 
-        if (anim != null && !string.IsNullOrEmpty(deathTriggerName))
-            anim.SetTrigger(deathTriggerName);
+        if (anim != null)
+        {
+            anim.SetBool("IsWalking", false);
 
-        StartCoroutine(DeathRoutine());
-    }
+            if (!string.IsNullOrEmpty(deathTriggerName))
+                anim.SetTrigger(deathTriggerName);
+        }
 
-    private IEnumerator DeathRoutine()
-    {
-        yield return new WaitForSecondsRealtime(deathDelay);
-        SceneManager.LoadScene(deathSceneName);
+        if (MortoScene.Instance == null)
+        {
+            Debug.LogWarning("Não havia MortoScene na cena. Criando um agora.");
+            new GameObject("TelaMorto").AddComponent<MortoScene>();
+        }
+
+        MortoScene.Instance.Morrer();
     }
 
     public void ReloadCurrentScene()
