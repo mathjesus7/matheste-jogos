@@ -11,8 +11,7 @@ public class MortoScene : MonoBehaviour
 {
     public static MortoScene Instance { get; private set; }
 
-    [Header("Menu")]
-    [SerializeField] private string menuSceneName = "Menu";
+    [Header("Reinicio")]
     [SerializeField] private float autoReturnDelay = 4f;   // depois do texto; 0 = so com tecla
     [SerializeField] private float minWaitForKey = 0.5f;
 
@@ -21,7 +20,7 @@ public class MortoScene : MonoBehaviour
     [SerializeField] private float slowDuration = 1.5f;    // em segundos reais
 
     [Header("Visual")]
-    [SerializeField] private string texto = "SE FERROU";
+    [SerializeField] private string texto = "MORTO";
     [SerializeField] private Color corTexto = new Color(0.75f, 0.08f, 0.08f);
     [SerializeField] private TMP_FontAsset fonte;          // opcional
     [SerializeField] private float zoomFinal = 1.15f;
@@ -103,11 +102,11 @@ public class MortoScene : MonoBehaviour
             yield return null;
         }
 
-        GoToMenu();
+        ReiniciarFase();
     }
 
     // Tambem pode ser ligado ao OnClick de um botao da UI.
-    public void GoToMenu()
+    public void ReiniciarFase()
     {
         if (loading) return;
         loading = true;
@@ -128,7 +127,8 @@ public class MortoScene : MonoBehaviour
         }
 
         RestaurarTempo();
-        SceneManager.LoadScene(menuSceneName);
+        // Recarrega a fase em que o jogador morreu
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     private void CriarUI()
