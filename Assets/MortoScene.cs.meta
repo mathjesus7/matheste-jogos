@@ -1,2 +1,13 @@
 fileFormatVersion: 2
 guid: d56397181d4a6964fb9072810839fae2
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - fonte: {instanceID: 0}
+  - somMorte: {fileID: 8300000, guid: 49895d880fa1a334eb9dd9676775e024, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
