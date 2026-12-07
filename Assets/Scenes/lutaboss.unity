@@ -430,37 +430,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!1 &527211002
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 527211003}
-  m_Layer: 3
-  m_Name: fireboll span
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &527211003
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 527211002}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1455420419}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &863442466
 GameObject:
   m_ObjectHideFlags: 0
@@ -849,7 +818,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3164809056393425246, guid: b1033c006b0c55f4aa3feb543b4d0e9d, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -892,6 +861,8 @@ GameObject:
   - component: {fileID: 1455420423}
   - component: {fileID: 1455420422}
   - component: {fileID: 1455420424}
+  - component: {fileID: 1455420427}
+  - component: {fileID: 1455420428}
   m_Layer: 3
   m_Name: bigboss
   m_TagString: Untagged
@@ -948,7 +919,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 5954782287523772447, guid: 5c6ef273593a73e4db6d2c7c55c4fbce, type: 3}
+  m_Sprite: {fileID: -2936713738968799412, guid: 5c6ef273593a73e4db6d2c7c55c4fbce, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -968,12 +939,10 @@ Transform:
   m_GameObject: {fileID: 1455420417}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 7.2913, y: -5.9, z: 0}
-  m_LocalScale: {x: -3.525109, y: 5.694114, z: 3.5913045}
+  m_LocalPosition: {x: 12.99, y: -7.25, z: 0}
+  m_LocalScale: {x: 3.9593651, y: 5.0358224, z: 3.5913045}
   m_ConstrainProportionsScale: 1
-  m_Children:
-  - {fileID: 1573793883}
-  - {fileID: 527211003}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &1455420420
@@ -1010,22 +979,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c8b6fca5462142545a813459decda89e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  maxHp: 500
-  moveSpeed: 6
-  swordRange: 15
-  attackCooldown: 1.35
-  invertFlipX: 0
-  fireballPrefab: {fileID: 1762314372717510108, guid: f22ff2365dcd645468491033b1c95314, type: 3}
-  fireballSpawn: {fileID: 527211003}
-  swordHitbox: {fileID: 1573793884}
-  swordDamage: 20
-  swordWindupTime: 0
-  swordActiveTime: 0
-  fireballSpawnDelay: 2
-  creditsSceneName: creditos
-  deathDelayBeforeCredits: 1.2
-  spriteRenderer: {fileID: 0}
-  animator: {fileID: 0}
 --- !u!50 &1455420423
 Rigidbody2D:
   serializedVersion: 5
@@ -1091,7 +1044,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.81, y: 1.82}
+    oldSize: {x: 1.82, y: 1.83}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -1099,6 +1052,87 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.81, y: 1.82}
   m_EdgeRadius: 0
+--- !u!114 &1455420427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455420417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97994fa7875df3f4ea2c89d41b3ff94a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  targetSpriteRenderer: {fileID: 1455420418}
+  targetTransform: {fileID: 1455420419}
+  hitstopDuration: 0.25
+  shakeDuration: 0.75
+  shakeIntensity: 0.18
+  shrinkDuration: 0.65
+  targetCamera: {fileID: 0}
+  victoryPanel: {fileID: 0}
+  victoryText: {fileID: 0}
+  victoryMessage: "VOC\xCA ZEROU O JOGO!"
+  typewriterSpeed: 0.045
+  textPopDuration: 0.35
+  fadeCanvasGroup: {fileID: 0}
+  fadeDuration: 0.8
+  holdBeforeFade: 2
+  nextSceneName: Credits
+  hasTriggered: 0
+  originalSpriteColor:
+    r: 0
+    g: 0
+    b: 0
+    a: 0
+  originalScale: {x: 0, y: 0, z: 0}
+--- !u!114 &1455420428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1455420417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b81239eb8999d94482cbae844c78392, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossHealthAnimation
+  player: {fileID: 1358638700}
+  spriteRenderer: {fileID: 0}
+  anim: {fileID: 0}
+  barraDeVida: {fileID: 0}
+  vidaMaxima: 1000
+  velocidade: 3
+  distanciaAtivacao: 23.7
+  spriteOlhaParaDireita: 1
+  distanciaParada: 0.3
+  usarLimites: 0
+  limiteEsquerdo: -7.74
+  limiteDireito: 8
+  danoDoBoss: 200
+  alcanceAtaque: 0.01
+  alturaAtaque: 0.02
+  ajusteAlturaAtaque: 0
+  tempoAviso: 2
+  tempoGolpe: 0.5
+  tempoRecuperacao: 1.5
+  intervaloAtaque: 1.2
+  usarFase2: 1
+  vidaParaFase2: 0.5
+  multiplicadorFase2: 1.4
+  corAviso: {r: 1, g: 0.9203187, b: 0, a: 1}
+  corDano: {r: 1, g: 0, b: 0, a: 1}
+  animParado: bossfinal idle
+  animAndando: Walkfinalboss
+  animAtaque: atackfinalboss
+  animMorte: morrerfinalboss
+  tempoParaSumir: 1.5
+  aoMorrer:
+    m_PersistentCalls:
+      m_Calls: []
+  cenaAoMorrer: creditos
 --- !u!1 &1527386083
 GameObject:
   m_ObjectHideFlags: 0
@@ -1228,175 +1262,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1573793882
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1573793883}
-  - component: {fileID: 1573793886}
-  - component: {fileID: 1573793885}
-  - component: {fileID: 1573793884}
-  - component: {fileID: 1573793887}
-  m_Layer: 3
-  m_Name: Square
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1573793883
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1573793882}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.63269, y: -0.11878, z: 0}
-  m_LocalScale: {x: 0.98538, y: 1.31757, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1455420419}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!61 &1573793884
-BoxCollider2D:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1573793882}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Density: 1
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_ForceSendLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ForceReceiveLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_ContactCaptureLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_CallbackLayers:
-    serializedVersion: 2
-    m_Bits: 4294967295
-  m_IsTrigger: 1
-  m_UsedByEffector: 0
-  m_CompositeOperation: 0
-  m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1, y: 1}
-    newSize: {x: 1, y: 1}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 1, y: 1}
-  m_EdgeRadius: 0
---- !u!114 &1573793885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1573793882}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c0e3661881f8994d984af6e4edcdd91, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: '::'
-  boss: {fileID: 1455420422}
-  damage: 2000
---- !u!212 &1573793886
-SpriteRenderer:
-  serializedVersion: 3
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1573793882}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
-  m_Color: {r: 0.29803923, g: 0.29803923, b: 0.29803923, a: 0}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
-  m_SpriteSortPoint: 0
-  m_BlendShapeWeights: []
---- !u!114 &1573793887
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1573793882}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1c0e3661881f8994d984af6e4edcdd91, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SwordHitbox2D
-  boss: {fileID: 0}
-  damage: 20
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
