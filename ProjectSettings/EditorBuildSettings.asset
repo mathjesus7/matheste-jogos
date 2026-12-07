@@ -15,7 +15,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Level1.unity
     guid: 44a73c01b9966e449b8e4ae6e8616851
   - enabled: 1
-    path: Assets/Scenes/Level2.unity
+    path: Assets/Scenes/bossfase.unity
     guid: ce0973b7b0a283e498299818e0e71fab
   - enabled: 1
     path: Assets/Scenes/Morto.unity
