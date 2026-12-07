@@ -36,7 +36,7 @@ public class EnemyAttacker : MonoBehaviour
 
     [Header("Animacoes")]
     public Animator animator;
-    public string animacaoAndando = "Andando";
+    public string animacaoAndando = "IsWalking";
     public string triggerAtaque = "Atacar";
     public string triggerMorte = "Morrer";
 
@@ -52,6 +52,9 @@ public class EnemyAttacker : MonoBehaviour
     private bool atacando;
     private bool morreu;
     private bool danoAplicadoNesteAtaque;
+    private bool diagnosticoDistanciaExibido;
+
+    private float proximoDebug = 0f;
 
     private float proximoAtaque;
 
@@ -76,65 +79,78 @@ public class EnemyAttacker : MonoBehaviour
 
     private void Start()
     {
+        Debug.Log("ENEMY ATTACKER INICIADO!");
+
+            // Mantenha o restante do seu Start() aqui.
         if (player == null)
         {
             GameObject objetoPlayer =
                 GameObject.FindGameObjectWithTag("Player");
 
             if (objetoPlayer != null)
+            {
                 player = objetoPlayer.transform;
+                Debug.Log("Boss encontrou o jogador!");
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "Boss não encontrou nenhum objeto com a tag Player!"
+                );
+            }
         }
     }
 
     private void Update()
     {
+        if (player == null)
+        {
+            Debug.LogError("BOSS: Player não foi encontrado!");
+            return;
+        }
+
+        float distanciaX = Mathf.Abs(player.position.x - transform.position.x);
+        float distanciaY = Mathf.Abs(player.position.y - transform.position.y);
+
+        if (Time.time >= proximoDebug)
+        {
+            Debug.Log(
+                "BOSS DEBUG | Distância X: " + distanciaX.ToString("F2") +
+                " | Distância Y: " + distanciaY.ToString("F2") +
+                " | Atacando: " + atacando
+            );
+
+            proximoDebug = Time.time + 1f;
+        }
+
         if (morreu)
             return;
 
-        if (player == null)
-        {
-            PararMovimento();
-            return;
-        }
-
-        float distanciaX =
-            Mathf.Abs(player.position.x - transform.position.x);
-
-        float distanciaY =
-            Mathf.Abs(player.position.y - transform.position.y);
-
-        if (!perseguindo && distanciaX <= distanciaDeteccao)
-        {
-            perseguindo = true;
-            Debug.Log("Boss detectou o jogador!");
-        }
+        perseguindo = distanciaX <= distanciaDeteccao;
 
         if (!perseguindo)
         {
-            PararMovimento();
+            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+            animator.SetBool(animacaoAndando, false);
             return;
         }
 
-        VirarParaPlayer();
+        VirarParaJogador();
 
         if (atacando)
             return;
 
-        if (distanciaX <= distanciaAtaque &&
-            distanciaY <= toleranciaAltura)
+        if (distanciaX <= distanciaAtaque && distanciaY <= toleranciaAltura)
         {
-            PararMovimento();
-
             if (Time.time >= proximoAtaque)
-            {
                 StartCoroutine(ExecutarAtaque());
-            }
         }
         else
         {
-            PerseguirPlayer();
+            PerseguirJogador();
         }
     }
+
 
     // =========================
     // MOVIMENTO
@@ -191,8 +207,15 @@ public class EnemyAttacker : MonoBehaviour
     {
         atacando = true;
         danoAplicadoNesteAtaque = false;
+        diagnosticoDistanciaExibido = false;
 
         PararMovimento();
+
+        if (player == null)
+        {
+            atacando = false;
+            yield break;
+        }
 
         float direcao = Mathf.Sign(
             player.position.x - transform.position.x
@@ -200,18 +223,22 @@ public class EnemyAttacker : MonoBehaviour
 
         Debug.Log("Boss está preparando uma investida!");
 
-        if (animator != null)
-            animator.SetTrigger(triggerAtaque);
-
-        // Preparação do ataque
+        // PREPARACAO
         yield return new WaitForSeconds(tempoPreparacao);
 
         if (morreu)
             yield break;
 
-        // INVESTIDA
+        // ANIMACAO DE ATAQUE
+        if (animator != null)
+        {
+            animator.ResetTrigger(triggerAtaque);
+            animator.SetTrigger(triggerAtaque);
+        }
+
         Debug.Log("Boss está avançando!");
 
+        // INVESTIDA E DANO
         yield return Investir(
             direcao,
             velocidadeInvestida,
@@ -219,7 +246,10 @@ public class EnemyAttacker : MonoBehaviour
             true
         );
 
-        // Pausa depois do golpe
+        if (morreu)
+            yield break;
+
+        // PAUSA DEPOIS DO GOLPE
         PararMovimento();
 
         yield return new WaitForSeconds(pausaDepoisDoGolpe);
@@ -236,6 +266,9 @@ public class EnemyAttacker : MonoBehaviour
             duracaoRecuo,
             false
         );
+
+        if (morreu)
+            yield break;
 
         PararMovimento();
 
@@ -266,10 +299,8 @@ public class EnemyAttacker : MonoBehaviour
 
             tempo += Time.deltaTime;
 
-            // Aplica o dano durante a investida
-            if (aplicarDano &&
-                !danoAplicadoNesteAtaque &&
-                tempo >= duracao * 0.55f)
+            // VERIFICA O ACERTO DURANTE TODA A INVESTIDA
+            if (aplicarDano && !danoAplicadoNesteAtaque)
             {
                 AplicarDano();
             }
@@ -293,30 +324,57 @@ public class EnemyAttacker : MonoBehaviour
             danoAplicadoNesteAtaque)
             return;
 
-        danoAplicadoNesteAtaque = true;
+        float distanciaX = Mathf.Abs(
+            player.position.x - transform.position.x
+        );
 
-        float distanciaX =
-            Mathf.Abs(player.position.x - transform.position.x);
+        float distanciaY = Mathf.Abs(
+            player.position.y - transform.position.y
+        );
 
-        float distanciaY =
-            Mathf.Abs(player.position.y - transform.position.y);
+        // PROCURA O CONTROLADOR DO JOGADOR
+        PlatformController vida =
+            player.GetComponent<PlatformController>();
 
+        if (vida == null)
+            vida = player.GetComponentInParent<PlatformController>();
+
+        if (vida == null)
+            vida = player.GetComponentInChildren<PlatformController>();
+
+        if (vida == null)
+        {
+            Debug.LogError(
+                "Boss não encontrou o PlatformController do jogador!"
+            );
+            return;
+        }
+
+        // VERIFICA A DISTANCIA DO GOLPE
         if (distanciaX <= distanciaMaximaDano &&
             distanciaY <= toleranciaAltura)
         {
-            PlatformController vida =
-                player.GetComponent<PlatformController>();
+            danoAplicadoNesteAtaque = true;
 
-            if (vida != null)
-            {
-                vida.ReceberDano(dano);
+            Debug.Log(
+                "BOSS ACERTOU! Distância X: " + distanciaX +
+                " | Distância Y: " + distanciaY +
+                " | Dano: " + dano
+            );
 
-                Debug.Log("Boss causou " + dano + " de dano!");
-            }
+            vida.ReceberDano(dano);
         }
-        else
+        else if (!diagnosticoDistanciaExibido)
         {
-            Debug.Log("Jogador desviou da investida!");
+            diagnosticoDistanciaExibido = true;
+
+            Debug.LogWarning(
+                "Boss tentou atacar, mas o jogador estava fora do alcance. " +
+                "Distância X: " + distanciaX +
+                " | Distância Y: " + distanciaY +
+                " | Alcance X: " + distanciaMaximaDano +
+                " | Alcance Y: " + toleranciaAltura
+            );
         }
     }
 
@@ -383,4 +441,30 @@ public class EnemyAttacker : MonoBehaviour
 
         Destroy(gameObject, tempoParaDestruir);
     }
+
+
+    void VirarParaJogador()
+    {
+        if (player == null || spriteRenderer == null)
+            return;
+
+        spriteRenderer.flipX = player.position.x > transform.position.x;
+    }
+
+    void PerseguirJogador()
+    {
+        if (player == null || rb == null)
+            return;
+
+        float direcao = Mathf.Sign(player.position.x - transform.position.x);
+
+        rb.linearVelocity = new Vector2(
+            direcao * velocidade,
+            rb.linearVelocity.y
+        );
+
+        if (animator != null)
+            animator.SetBool(animacaoAndando, true);
+    }
+
 }

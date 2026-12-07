@@ -1,13 +1,16 @@
+
 using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+
 [RequireComponent(typeof(Rigidbody2D))]
 public class PlatformController : MonoBehaviour
 {
     [SerializeField] private Slider healthSlider;
+
     [Header("Movement Settings")]
     [SerializeField] private float moveSpeed = 8f;
     [SerializeField] private float jumpForce = 12f;
@@ -32,14 +35,15 @@ public class PlatformController : MonoBehaviour
     [SerializeField] private LayerMask enemyLayer;
     [SerializeField] private string attackTriggerName = "Attack";
 
-    [Header("Player Health")]
-    [SerializeField] private int maxHealth = 100;
+    [Header("Player Lives")]
+    [SerializeField] private int maxLives = 5;
     [SerializeField] private TextMeshProUGUI healthText;
+    [SerializeField] private Image[] lifeIcons;
 
     [Header("Death Settings")]
     [SerializeField] private string deathSceneName = "morto";
     [SerializeField] private float deathDelay = 1.5f;
-    [SerializeField] private string deathTriggerName = "";   // opcional: trigger da animacao de morte
+    [SerializeField] private string deathTriggerName = "";
 
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
@@ -69,7 +73,8 @@ public class PlatformController : MonoBehaviour
     private float verticalDashTimer;
     private float originalGravityScale;
 
-    // Health
+    // Player Lives
+    public int CurrentLives { get; private set; }
     public int CurrentHealth { get; private set; }
 
     private void Awake()
@@ -93,7 +98,10 @@ public class PlatformController : MonoBehaviour
         moveAction = inputActions.Player.Move;
         jumpAction = inputActions.Player.Jump;
 
-        CurrentHealth = maxHealth;
+        // Começa cada fase com 5 vidas.
+        CurrentLives = maxLives;
+        CurrentHealth = CurrentLives;
+
         UpdateHealthText();
     }
 
@@ -137,7 +145,7 @@ public class PlatformController : MonoBehaviour
     }
 
     // =========================
-    // HEALTH SYSTEM
+    // PLAYER LIVES
     // =========================
 
     public void ReceberDano(int quantidade)
@@ -145,15 +153,17 @@ public class PlatformController : MonoBehaviour
         if (isDead || quantidade <= 0)
             return;
 
-        CurrentHealth -= quantidade;
+        // Cada golpe válido remove exatamente uma vida.
+        CurrentLives--;
 
-        CurrentHealth = Mathf.Clamp(CurrentHealth, 0, maxHealth);
+        CurrentLives = Mathf.Clamp(CurrentLives, 0, maxLives);
+        CurrentHealth = CurrentLives;
 
         UpdateHealthText();
 
-        Debug.Log("Vida do jogador: " + CurrentHealth);
+        Debug.Log("Vidas restantes: " + CurrentLives);
 
-        if (CurrentHealth <= 0)
+        if (CurrentLives <= 0)
         {
             Die();
         }
@@ -164,27 +174,39 @@ public class PlatformController : MonoBehaviour
         if (isDead || quantidade <= 0)
             return;
 
-        CurrentHealth += quantidade;
+        CurrentLives += quantidade;
+        CurrentLives = Mathf.Clamp(CurrentLives, 0, maxLives);
 
-        CurrentHealth = Mathf.Clamp(CurrentHealth, 0, maxHealth);
+        CurrentHealth = CurrentLives;
 
         UpdateHealthText();
     }
 
-   private void UpdateHealthText()
-{
-    if (healthText != null)
+    private void UpdateHealthText()
     {
-        healthText.text = "Vida: " +
-            CurrentHealth + "/" + maxHealth;
-    }
+        if (healthText != null)
+        {
+            healthText.text = "Vidas: " +
+                CurrentLives + "/" + maxLives;
+        }
 
-    if (healthSlider != null)
-    {
-        healthSlider.maxValue = maxHealth;
-        healthSlider.value = CurrentHealth;
+        if (healthSlider != null)
+        {
+            healthSlider.maxValue = maxLives;
+            healthSlider.value = CurrentLives;
+        }
+
+        if (lifeIcons != null)
+        {
+            for (int i = 0; i < lifeIcons.Length; i++)
+            {
+                if (lifeIcons[i] != null)
+                {
+                    lifeIcons[i].enabled = i < CurrentLives;
+                }
+            }
+        }
     }
-}
 
     // =========================
     // ATTACK
@@ -212,21 +234,26 @@ public class PlatformController : MonoBehaviour
             origin, size, 0f, enemyLayer
         );
 
-        // Cada inimigo recebe dano apenas uma vez por golpe,
-        // mesmo que tenha mais de um collider.
+        // Cada inimigo recebe dano apenas uma vez por golpe.
         var atingidos = new System.Collections.Generic.HashSet<MonoBehaviour>();
 
         foreach (Collider2D enemy in hitEnemies)
         {
-            EnemyController patrulheiro = enemy.GetComponentInParent<EnemyController>();
+            EnemyController patrulheiro =
+                enemy.GetComponentInParent<EnemyController>();
+
             if (patrulheiro != null && atingidos.Add(patrulheiro))
                 patrulheiro.TakeDamage(attackDamage);
 
-            EnemyAttacker perseguidor = enemy.GetComponentInParent<EnemyAttacker>();
+            EnemyAttacker perseguidor =
+                enemy.GetComponentInParent<EnemyAttacker>();
+
             if (perseguidor != null && atingidos.Add(perseguidor))
                 perseguidor.TakeDamage(attackDamage);
 
-            BossController boss = enemy.GetComponentInParent<BossController>();
+            BossController boss =
+                enemy.GetComponentInParent<BossController>();
+
             if (boss != null && atingidos.Add(boss))
                 boss.TakeDamage(attackDamage);
         }
@@ -307,36 +334,52 @@ public class PlatformController : MonoBehaviour
 
     private void CheckGrounded()
     {
+        isGrounded = false;
+
         if (groundCheckPoint != null)
         {
+            // Detecta qualquer Collider2D abaixo dos pés,
+            // independentemente da Layer ou Tag.
             Collider2D[] colliders = Physics2D.OverlapCircleAll(
                 groundCheckPoint.position,
-                groundCheckRadius,
-                groundLayer
+                groundCheckRadius
             );
-
-            isGrounded = false;
 
             foreach (Collider2D col in colliders)
             {
-                if (col.gameObject != gameObject &&
-                    !col.transform.IsChildOf(transform))
-                {
-                    isGrounded = true;
-                    break;
-                }
+                if (col == null || col.isTrigger)
+                    continue;
+
+                if (col.attachedRigidbody == rb)
+                    continue;
+
+                isGrounded = true;
+                break;
             }
         }
         else
         {
-            RaycastHit2D hit = Physics2D.Raycast(
-                transform.position,
-                Vector2.down,
-                1.1f,
-                groundLayer
+            float origemY = boxCollider != null
+                ? boxCollider.bounds.min.y + 0.03f
+                : transform.position.y;
+
+            Vector2 origem = new Vector2(
+                transform.position.x,
+                origemY
             );
 
-            isGrounded = hit.collider != null;
+            RaycastHit2D hit = Physics2D.Raycast(
+                origem,
+                Vector2.down,
+                0.15f
+            );
+
+            if (hit.collider != null &&
+                !hit.collider.isTrigger &&
+                hit.rigidbody != rb)
+            {
+                isGrounded = true;
+            }
         }
 
         if (isGrounded)
