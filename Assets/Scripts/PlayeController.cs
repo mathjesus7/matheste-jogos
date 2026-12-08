@@ -46,7 +46,9 @@ public class PlatformController : MonoBehaviour
     [SerializeField] private BoxCollider2D boxCollider;
 
     [Header("Coin Settings")]
-    private int coinCounter = 0;
+    private static int coinCounter = 0;
+    private static int moedasNoCheckpoint = 0;
+
     [SerializeField] private TextMeshProUGUI coinText;
 
     [Header("Animation Settings")]
@@ -98,6 +100,7 @@ public class PlatformController : MonoBehaviour
         CurrentHealth = CurrentLives;
 
         UpdateHealthText();
+        UpdateCoinText();
     }
 
     private void OnEnable()
@@ -543,10 +546,33 @@ public class PlatformController : MonoBehaviour
 
     public void ChangeTextCoin()
     {
-        coinCounter += 1;
+        coinCounter++;
 
+        UpdateCoinText();
+
+        Debug.Log("Moedas atuais: " + coinCounter);
+    }
+
+    private void UpdateCoinText()
+    {
         if (coinText != null)
-            coinText.text = coinCounter.ToString() + " Coins";
+            coinText.text = coinCounter + " Coins";
+    }
+
+    // Salva o total de moedas ao atravessar uma porta.
+    public static void SalvarMoedasCheckpoint()
+    {
+        moedasNoCheckpoint = coinCounter;
+
+        Debug.Log("Checkpoint de moedas salvo: " + moedasNoCheckpoint);
+    }
+
+    // Recupera o total de moedas do último checkpoint.
+    public static void RestaurarMoedasCheckpoint()
+    {
+        coinCounter = moedasNoCheckpoint;
+
+        Debug.Log("Moedas restauradas: " + coinCounter);
     }
 
     // =========================

@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,29 +6,29 @@ using UnityEngine.SceneManagement;
 using UnityEngine.InputSystem;
 using TMPro;
 
-// Coloque em um objeto vazio na cena do JOGO (nao mais na cena "morto").
+// Coloque em um objeto vazio na cena do JOGO.
 // Para matar o jogador: MortoScene.Instance.Morrer();
 public class MortoScene : MonoBehaviour
 {
     public static MortoScene Instance { get; private set; }
 
     [Header("Reinicio")]
-    [SerializeField] private float autoReturnDelay = 4f;   // depois do texto; 0 = so com tecla
+    [SerializeField] private float autoReturnDelay = 4f;
     [SerializeField] private float minWaitForKey = 0.5f;
 
     [Header("Camera lenta")]
     [SerializeField] private float slowTimeScale = 0.2f;
-    [SerializeField] private float slowDuration = 1.5f;    // em segundos reais
+    [SerializeField] private float slowDuration = 1.5f;
 
     [Header("Visual")]
     [SerializeField] private string texto = "MORTO";
     [SerializeField] private Color corTexto = new Color(0.75f, 0.08f, 0.08f);
-    [SerializeField] private TMP_FontAsset fonte;          // opcional
+    [SerializeField] private TMP_FontAsset fonte;
     [SerializeField] private float zoomFinal = 1.15f;
 
     [Header("Sons")]
-    [SerializeField] private AudioClip somMorte;   // quando o personagem morre
-    [SerializeField] private AudioClip somTela;    // quando o texto MORTO aparece
+    [SerializeField] private AudioClip somMorte;
+    [SerializeField] private AudioClip somTela;
     [SerializeField, Range(0f, 1f)] private float volume = 1f;
 
     private AudioSource audioSource;
@@ -36,20 +37,31 @@ public class MortoScene : MonoBehaviour
     private Image faixa, flash, fade;
     private TextMeshProUGUI titulo;
     private Texture2D textura;
+
     private float fixedDeltaOriginal;
     private bool morto, loading;
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         Instance = this;
+
         fixedDeltaOriginal = Time.fixedDeltaTime;
         Time.timeScale = 1f;
     }
 
     public void Morrer()
     {
-        if (morto) return;
+        if (morto || loading)
+            return;
+
         morto = true;
+
         CriarUI();
         StartCoroutine(Sequencia());
     }
@@ -64,44 +76,63 @@ public class MortoScene : MonoBehaviour
 
         yield return new WaitForSecondsRealtime(slowDuration);
 
-        // 2. Tira uma "foto" da tela e deixa em preto e branco
+        // 2. Captura a tela
         yield return new WaitForEndOfFrame();
+
         textura = ScreenCapture.CaptureScreenshotAsTexture();
+
         Color32[] pixels = textura.GetPixels32();
+
         for (int i = 0; i < pixels.Length; i++)
         {
             Color32 p = pixels[i];
-            byte cinza = (byte)((p.r * 30 + p.g * 59 + p.b * 11) / 100 * 0.8f);
+
+            byte cinza = (byte)(
+                ((p.r * 30 + p.g * 59 + p.b * 11) / 100) * 0.8f
+            );
+
             pixels[i] = new Color32(cinza, cinza, cinza, 255);
         }
+
         textura.SetPixels32(pixels);
         textura.Apply();
 
         foto.texture = textura;
         foto.enabled = true;
+
         Time.timeScale = 0f;
 
         // 3. Flash, faixa, texto e zoom
         TocarSom(somTela, "Som Tela");
+
         float t = 0f;
+
         while (true)
         {
             t += Time.unscaledDeltaTime;
 
             SetAlpha(flash, Mathf.Lerp(0.8f, 0f, t / 0.3f));
             SetAlpha(faixa, Mathf.Lerp(0f, 0.65f, t / 0.25f));
+
             titulo.alpha = Mathf.Clamp01(t / 0.15f);
+
             titulo.rectTransform.localScale =
                 Vector3.one * Mathf.Lerp(1.6f, 1f, t / 0.25f);
+
             foto.rectTransform.localScale =
                 Vector3.one * Mathf.Lerp(1f, zoomFinal, t / 5f);
 
             bool apertou =
-                (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame) ||
-                (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
+                (Keyboard.current != null &&
+                 Keyboard.current.anyKey.wasPressedThisFrame) ||
+                (Gamepad.current != null &&
+                 Gamepad.current.buttonSouth.wasPressedThisFrame);
 
-            if (t >= minWaitForKey && apertou) break;
-            if (autoReturnDelay > 0f && t >= autoReturnDelay) break;
+            if (t >= minWaitForKey && apertou)
+                break;
+
+            if (autoReturnDelay > 0f && t >= autoReturnDelay)
+                break;
 
             yield return null;
         }
@@ -113,27 +144,34 @@ public class MortoScene : MonoBehaviour
     {
         if (clip == null)
         {
-            Debug.LogWarning("MortoScene: o campo '" + campo + "' esta vazio.");
+            Debug.LogWarning(
+                "MortoScene: o campo '" + campo + "' esta vazio."
+            );
+
             return;
         }
 
         if (audioSource == null)
         {
             audioSource = gameObject.AddComponent<AudioSource>();
+
             audioSource.playOnAwake = false;
-            audioSource.spatialBlend = 0f;           // som 2D
-            audioSource.ignoreListenerPause = true;  // toca mesmo com audio pausado
+            audioSource.spatialBlend = 0f;
+            audioSource.ignoreListenerPause = true;
         }
 
         audioSource.PlayOneShot(clip, volume);
     }
 
-    // Tambem pode ser ligado ao OnClick de um botao da UI.
     public void ReiniciarFase()
     {
-        if (loading) return;
+        if (loading)
+            return;
+
         loading = true;
+
         StopAllCoroutines();
+
         StartCoroutine(FadeECarregar());
     }
 
@@ -146,37 +184,63 @@ public class MortoScene : MonoBehaviour
                 SetAlpha(fade, t / 0.8f);
                 yield return null;
             }
+
             SetAlpha(fade, 1f);
         }
 
+        Debug.Log("Cutscene finalizada. Voltando ao checkpoint.");
+
         RestaurarTempo();
-        // Recarrega a fase em que o jogador morreu
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+        // Retorna ao último checkpoint.
+        // Recupera moedas, portas e posição de chegada.
+        PortaController.ReiniciarDoCheckpoint();
     }
 
     private void CriarUI()
     {
-        var obj = new GameObject("CanvasMorto", typeof(Canvas), typeof(CanvasScaler));
+        var obj = new GameObject(
+            "CanvasMorto",
+            typeof(Canvas),
+            typeof(CanvasScaler)
+        );
+
         obj.transform.SetParent(transform, false);
 
         var canvas = obj.GetComponent<Canvas>();
+
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 999;
 
         var scaler = obj.GetComponent<CanvasScaler>();
+
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         scaler.matchWidthOrHeight = 0.5f;
 
-        // A ordem de criacao define quem fica na frente
-        foto = Criar<RawImage>("Foto", obj.transform, Vector2.zero, Vector2.one);
+        foto = Criar<RawImage>(
+            "Foto", obj.transform,
+            Vector2.zero, Vector2.one
+        );
+
         foto.enabled = false;
 
-        faixa = Criar<Image>("Faixa", obj.transform, new Vector2(0f, 0.39f), new Vector2(1f, 0.61f));
+        faixa = Criar<Image>(
+            "Faixa", obj.transform,
+            new Vector2(0f, 0.39f),
+            new Vector2(1f, 0.61f)
+        );
+
         faixa.color = Color.clear;
 
-        titulo = Criar<TextMeshProUGUI>("Titulo", obj.transform, Vector2.zero, Vector2.one);
-        if (fonte != null) titulo.font = fonte;
+        titulo = Criar<TextMeshProUGUI>(
+            "Titulo", obj.transform,
+            Vector2.zero, Vector2.one
+        );
+
+        if (fonte != null)
+            titulo.font = fonte;
+
         titulo.text = texto;
         titulo.fontSize = 170;
         titulo.fontStyle = FontStyles.Bold;
@@ -184,22 +248,38 @@ public class MortoScene : MonoBehaviour
         titulo.color = corTexto;
         titulo.alpha = 0f;
 
-        flash = Criar<Image>("Flash", obj.transform, Vector2.zero, Vector2.one);
+        flash = Criar<Image>(
+            "Flash", obj.transform,
+            Vector2.zero, Vector2.one
+        );
+
         flash.color = new Color(1f, 1f, 1f, 0f);
 
-        fade = Criar<Image>("Fade", obj.transform, Vector2.zero, Vector2.one);
+        fade = Criar<Image>(
+            "Fade", obj.transform,
+            Vector2.zero, Vector2.one
+        );
+
         fade.color = Color.clear;
     }
 
-    private static T Criar<T>(string nome, Transform pai, Vector2 min, Vector2 max)
-        where T : Graphic
+    private static T Criar<T>(
+        string nome,
+        Transform pai,
+        Vector2 min,
+        Vector2 max
+    ) where T : Graphic
     {
         var obj = new GameObject(nome, typeof(RectTransform));
+
         obj.transform.SetParent(pai, false);
+
         var rect = (RectTransform)obj.transform;
+
         rect.anchorMin = min;
         rect.anchorMax = max;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
+
         return obj.AddComponent<T>();
     }
 
@@ -219,6 +299,11 @@ public class MortoScene : MonoBehaviour
     private void OnDestroy()
     {
         RestaurarTempo();
-        if (textura != null) Destroy(textura);
+
+        if (Instance == this)
+            Instance = null;
+
+        if (textura != null)
+            Destroy(textura);
     }
 }

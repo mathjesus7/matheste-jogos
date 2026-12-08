@@ -6,7 +6,7 @@ public class VoidZone : MonoBehaviour
     [Header("Retorno")]
     [SerializeField] private Transform pontoInicial;
 
-    private bool jogadorAtingido = false;
+    private bool jogadorAtingido;
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
@@ -23,29 +23,34 @@ public class VoidZone : MonoBehaviour
 
         Debug.Log("Jogador caiu no vácuo!");
 
-        // Remove uma vida
         player.ReceberDano(1);
 
-        // Se ainda estiver vivo, retorna ao início
+        // Se morreu, o sistema de morte cuidará do checkpoint.
         if (player.CurrentLives > 0)
         {
+            // Restaura as chaves e fecha os portões desta sala.
+            PortaController.RestaurarChavesEPortoesDaCena();
+
             if (pontoInicial != null)
             {
                 Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
-
-                player.transform.position = pontoInicial.position;
 
                 if (rb != null)
                 {
                     rb.linearVelocity = Vector2.zero;
                     rb.angularVelocity = 0f;
+                    rb.position = pontoInicial.position;
+                }
+                else
+                {
+                    player.transform.position = pontoInicial.position;
                 }
 
                 Debug.Log("Jogador retornou ao início da fase!");
             }
             else
             {
-                Debug.LogError("Ponto inicial não foi configurado!");
+                Debug.LogError("Ponto inicial não foi configurado!", this);
             }
         }
 

@@ -21,7 +21,7 @@ EditorBuildSettings:
     path: Assets/Scenes/preboss.unity
     guid: ce0973b7b0a283e498299818e0e71fab
   - enabled: 0
-    path: Assets/Scenes/MortoScene.unity
+    path: Assets/Scenes/Morto.unity
     guid: ae4af586684d9ff4c993876e7b1f1383
   - enabled: 0
     path: Assets/Scenes/lutaboss.unity

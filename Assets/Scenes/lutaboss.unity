@@ -522,61 +522,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1291866392
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1291866394}
-  - component: {fileID: 1291866393}
-  m_Layer: 0
-  m_Name: telaMorto
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1291866393
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1291866392}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d56397181d4a6964fb9072810839fae2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MortoScene
-  autoReturnDelay: 4
-  minWaitForKey: 0.5
-  slowTimeScale: 0.2
-  slowDuration: 1.5
-  texto: MORTO
-  corTexto: {r: 0.75, g: 0.08, b: 0.08, a: 1}
-  fonte: {fileID: 0}
-  zoomFinal: 1.15
-  somMorte: {fileID: 8300000, guid: 49895d880fa1a334eb9dd9676775e024, type: 3}
-  somTela: {fileID: 8300000, guid: 45bb9ea2e944f974995e0f7e5214c4f7, type: 3}
-  volume: 1
---- !u!4 &1291866394
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1291866392}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.32519, y: -5.47685, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1358638697
 GameObject:
   m_ObjectHideFlags: 0
@@ -1262,6 +1207,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &6746186794628534364
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1930668129295208659, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_Name
+      value: telaMorto
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.32519
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -5.47685
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2224440262570749461, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c89c55ec20d202e43ba349d3cfc1828c, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -1271,5 +1273,5 @@ SceneRoots:
   - {fileID: 863442468}
   - {fileID: 117497556}
   - {fileID: 1455420419}
-  - {fileID: 1291866394}
+  - {fileID: 6746186794628534364}
   - {fileID: 1527386085}
