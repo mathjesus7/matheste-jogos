@@ -23,6 +23,7 @@ public class EnemyController : MonoBehaviour
     private int currentHealth;
 
     private bool playerDentro;
+    private bool podeDarDano = true;
 
     public bool isDead { get; private set; }
 
@@ -80,7 +81,7 @@ public class EnemyController : MonoBehaviour
     private void OnCollisionExit2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Player"))
-            playerDentro = false;
+            podeDarDano = true;
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -91,12 +92,12 @@ public class EnemyController : MonoBehaviour
     private void OnTriggerExit2D(Collider2D other)
     {
         if (other.CompareTag("Player"))
-            playerDentro = false;
+            podeDarDano = true;
     }
 
     private void VerificarContatoComJogador(GameObject objeto)
     {
-        if (isDead || playerDentro)
+        if (isDead || !podeDarDano)
             return;
 
         PlatformController player =
@@ -105,9 +106,9 @@ public class EnemyController : MonoBehaviour
         if (player == null)
             return;
 
-        playerDentro = true;
+        podeDarDano = false;
 
-        Debug.Log(name + " atingiu o jogador!");
+        Debug.Log(name + " atingiu o jogador! Causando 1 coração de dano.");
 
         player.ReceberDano(1);
     }
