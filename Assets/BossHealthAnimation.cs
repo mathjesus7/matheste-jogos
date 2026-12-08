@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
@@ -15,6 +16,14 @@ public class BossPerseguidor : MonoBehaviour
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Animator anim;
     [SerializeField] private Slider barraDeVida;        // opcional
+
+    [Header("UI de Corações (opcional)")]
+    [SerializeField] private Transform containerCoracoes;     // painel com Horizontal/Grid Layout Group
+    [SerializeField] private Image prefabCoracao;            // Image com sprite do coração
+    [SerializeField, Min(1)] private int vidaPorCoracao = 20; // ex.: 400 / 20 = 20 corações
+    [SerializeField] private Color corFlashCoracao = Color.red;
+    [SerializeField, Min(0.01f)] private float duracaoEfeitoCoracao = 0.18f;
+    [SerializeField, Min(0f)] private float forcaTremorCoracao = 6f;
 
     [Header("Vida")]
     [SerializeField] private int vidaMaxima = 400;      // 20 golpes com dano 20
@@ -73,6 +82,11 @@ public class BossPerseguidor : MonoBehaviour
     private string animacaoAtual = "";
     private Color corOriginal = Color.white;
 
+    private readonly List<Image> coracoesInstanciados = new List<Image>();
+    private readonly List<Color> coresOriginaisCoracoes = new List<Color>();
+    private readonly List<Vector2> posicoesOriginaisCoracoes = new List<Vector2>();
+    private Coroutine rotinaEfeitoCoracoes;
+
     private bool EmFase2 => usarFase2 && vidaAtual <= vidaMaxima * vidaParaFase2;
     private float Ritmo => EmFase2 ? Mathf.Max(0.1f, multiplicadorFase2) : 1f;
 
@@ -97,11 +111,11 @@ public class BossPerseguidor : MonoBehaviour
         vidaAtual = vidaMaxima;
 
         if (barraDeVida != null)
-        {
             barraDeVida.maxValue = vidaMaxima;
-            barraDeVida.value = vidaAtual;
-            barraDeVida.gameObject.SetActive(false);
-        }
+
+        InicializarCoracoes();
+        AtualizarUI();
+        DefinirVisibilidadeUI(false);
     }
 
     private void Start()
@@ -156,8 +170,9 @@ public class BossPerseguidor : MonoBehaviour
         estado = Estado.Perseguindo;
         proximoAtaque = Time.time + intervaloAtaque;
 
-        if (barraDeVida != null)
-            barraDeVida.gameObject.SetActive(true);
+        DefinirVisibilidadeUI(true);
+        AtualizarUI();
+        CapturarPosicoesOriginaisCoracoes();
     }
 
     // Retorna true se o boss andou neste passo da física.
@@ -299,6 +314,8 @@ public class BossPerseguidor : MonoBehaviour
     // Chamado pelo ataque do PlatformController.
     public void TakeDamage(int dano)
     {
+        Debug.Log("BossPerseguidor.TakeDamage chamado com dano: " + dano);
+
         if (estado == Estado.Morto || dano <= 0)
             return;
 
@@ -309,17 +326,165 @@ public class BossPerseguidor : MonoBehaviour
         fimFlashDano = Time.time + 0.1f;
         Debug.Log("Boss levou dano. Vida: " + vidaAtual + "/" + vidaMaxima);
 
-        if (barraDeVida != null)
-            barraDeVida.value = vidaAtual;
+        AtualizarUI();
+        DispararEfeitoCoracoes();
 
         if (vidaAtual == 0)
             Morrer();
+    }
+
+    private void InicializarCoracoes()
+    {
+        if (containerCoracoes == null || prefabCoracao == null)
+            return;
+
+        foreach (Transform filho in containerCoracoes)
+            Destroy(filho.gameObject);
+
+        coracoesInstanciados.Clear();
+        coresOriginaisCoracoes.Clear();
+        posicoesOriginaisCoracoes.Clear();
+
+        int quantidadeCoracoes = Mathf.Max(1, Mathf.CeilToInt((float)vidaMaxima / vidaPorCoracao));
+
+        for (int i = 0; i < quantidadeCoracoes; i++)
+        {
+            Image coracao = Instantiate(prefabCoracao, containerCoracoes);
+            coracoesInstanciados.Add(coracao);
+            coresOriginaisCoracoes.Add(coracao.color);
+            posicoesOriginaisCoracoes.Add(coracao.rectTransform.anchoredPosition);
+        }
+
+        Canvas.ForceUpdateCanvases();
+        if (containerCoracoes is RectTransform rectContainer)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rectContainer);
+
+        CapturarPosicoesOriginaisCoracoes();
+    }
+
+    private void CapturarPosicoesOriginaisCoracoes()
+    {
+        for (int i = 0; i < coracoesInstanciados.Count; i++)
+        {
+            if (coracoesInstanciados[i] != null && i < posicoesOriginaisCoracoes.Count)
+                posicoesOriginaisCoracoes[i] = coracoesInstanciados[i].rectTransform.anchoredPosition;
+        }
+    }
+
+    private void DispararEfeitoCoracoes()
+    {
+        if (coracoesInstanciados.Count == 0 || !isActiveAndEnabled)
+            return;
+
+        if (containerCoracoes != null && !containerCoracoes.gameObject.activeInHierarchy)
+            return;
+
+        if (rotinaEfeitoCoracoes != null)
+            StopCoroutine(rotinaEfeitoCoracoes);
+
+        rotinaEfeitoCoracoes = StartCoroutine(AnimarFlashETremorCoracoes());
+    }
+
+    private IEnumerator AnimarFlashETremorCoracoes()
+    {
+        float tempoDecorrido = 0f;
+
+        while (tempoDecorrido < duracaoEfeitoCoracao)
+        {
+            tempoDecorrido += Time.unscaledDeltaTime;
+            float progresso = Mathf.Clamp01(tempoDecorrido / duracaoEfeitoCoracao);
+            float decaimento = 1f - progresso;
+
+            // Pulsa entre a cor de flash e a cor original durante a janela do efeito.
+            float pulso = Mathf.Abs(Mathf.Sin(progresso * Mathf.PI * 3f));
+
+            for (int i = 0; i < coracoesInstanciados.Count; i++)
+            {
+                Image img = coracoesInstanciados[i];
+                if (img == null || !img.gameObject.activeInHierarchy)
+                    continue;
+
+                Color corBase = i < coresOriginaisCoracoes.Count ? coresOriginaisCoracoes[i] : Color.white;
+                img.color = Color.Lerp(corBase, corFlashCoracao, pulso * decaimento);
+
+                Vector2 posBase = i < posicoesOriginaisCoracoes.Count
+                    ? posicoesOriginaisCoracoes[i]
+                    : img.rectTransform.anchoredPosition;
+
+                Vector2 offset = new Vector2(
+                    Random.Range(-1f, 1f),
+                    Random.Range(-1f, 1f)
+                ) * (forcaTremorCoracao * decaimento);
+
+                img.rectTransform.anchoredPosition = posBase + offset;
+            }
+
+            yield return null;
+        }
+
+        ResetarVisualCoracoes();
+        rotinaEfeitoCoracoes = null;
+    }
+
+    private void ResetarVisualCoracoes()
+    {
+        for (int i = 0; i < coracoesInstanciados.Count; i++)
+        {
+            Image img = coracoesInstanciados[i];
+            if (img == null)
+                continue;
+
+            if (i < coresOriginaisCoracoes.Count)
+                img.color = coresOriginaisCoracoes[i];
+
+            if (i < posicoesOriginaisCoracoes.Count)
+                img.rectTransform.anchoredPosition = posicoesOriginaisCoracoes[i];
+        }
+    }
+
+    private void AtualizarUI()
+    {
+        if (barraDeVida != null)
+            barraDeVida.value = vidaAtual;
+
+        if (coracoesInstanciados.Count == 0)
+            return;
+
+        for (int i = 0; i < coracoesInstanciados.Count; i++)
+        {
+            Image img = coracoesInstanciados[i];
+            if (img == null)
+                continue;
+
+            int limiteVidaCoracao = i * vidaPorCoracao;
+            bool coracaoAtivo = vidaAtual > limiteVidaCoracao;
+
+            img.gameObject.SetActive(coracaoAtivo);
+        }
+    }
+
+    private void DefinirVisibilidadeUI(bool visivel)
+    {
+        if (!visivel && rotinaEfeitoCoracoes != null)
+        {
+            StopCoroutine(rotinaEfeitoCoracoes);
+            rotinaEfeitoCoracoes = null;
+            ResetarVisualCoracoes();
+        }
+
+        if (barraDeVida != null)
+            barraDeVida.gameObject.SetActive(visivel);
+
+        if (containerCoracoes != null)
+            containerCoracoes.gameObject.SetActive(visivel);
     }
 
     private void Morrer()
     {
         estado = Estado.Morto;
         StopAllCoroutines();
+        rotinaEfeitoCoracoes = null;
+        ResetarVisualCoracoes();
 
         avisando = false;
         fimFlashDano = 0f;
@@ -329,8 +494,7 @@ public class BossPerseguidor : MonoBehaviour
         if (spriteRenderer != null)
             spriteRenderer.color = corOriginal;
 
-        if (barraDeVida != null)
-            barraDeVida.gameObject.SetActive(false);
+        DefinirVisibilidadeUI(false);
 
         Tocar(animMorte);
         aoMorrer?.Invoke();
