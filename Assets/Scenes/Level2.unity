@@ -4884,10 +4884,10 @@ PrefabInstance:
     - target: {fileID: -3566980613659602499, guid: 22b509939f708a9409ec6dea9315938b, type: 3}
       propertyPath: cenaDestino
       value: 
-      objectReference: {fileID: 102900000, guid: ce0973b7b0a283e498299818e0e71fab, type: 3}
+      objectReference: {fileID: 102900000, guid: 44a73c01b9966e449b8e4ae6e8616851, type: 3}
     - target: {fileID: -3566980613659602499, guid: 22b509939f708a9409ec6dea9315938b, type: 3}
       propertyPath: caminhoDaCena
-      value: Assets/Scenes/Level2
+      value: Assets/Scenes/Level1
       objectReference: {fileID: 0}
     - target: {fileID: -3566980613659602499, guid: 22b509939f708a9409ec6dea9315938b, type: 3}
       propertyPath: pontoDeChegada
