@@ -25,12 +25,8 @@ public class VoidZone : MonoBehaviour
 
         player.ReceberDano(1);
 
-        // Se morreu, o sistema de morte cuidará do checkpoint.
         if (player.CurrentLives > 0)
         {
-            // Restaura as chaves e fecha os portões desta sala.
-            PortaController.RestaurarChavesEPortoesDaCena();
-
             if (pontoInicial != null)
             {
                 Rigidbody2D rb = player.GetComponent<Rigidbody2D>();

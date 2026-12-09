@@ -38,10 +38,11 @@ public class PortaController : MonoBehaviour
     private static string chegadaPendente;
     private static bool trocandoCena;
 
-    private static readonly HashSet<string> portasNoCheckpoint = new();
-
-    private static string portaDoCheckpoint;
+    // Checkpoint
     private static int cenaDoCheckpoint = -1;
+    private static Vector3 posicaoCheckpoint;
+    private static bool possuiCheckpoint;
+    private static bool retornarAoCheckpoint;
 
     public bool EstaAberta => aberta;
 
@@ -62,10 +63,10 @@ public class PortaController : MonoBehaviour
         chegadaPendente = null;
         trocandoCena = false;
 
-        portasNoCheckpoint.Clear();
-
-        portaDoCheckpoint = null;
         cenaDoCheckpoint = -1;
+        posicaoCheckpoint = Vector3.zero;
+        possuiCheckpoint = false;
+        retornarAoCheckpoint = false;
     }
 
     private void Awake()
@@ -76,106 +77,127 @@ public class PortaController : MonoBehaviour
         visual = GetComponent<SpriteRenderer>();
         spriteFechado = visual.sprite;
 
-        if (!string.IsNullOrWhiteSpace(ligacao) &&
-            ligacoesAbertas.Contains(ligacao))
-        {
-            MostrarPortaAberta();
-        }
+        AtualizarVisual();
     }
 
     private void Start()
     {
         trocandoCena = false;
 
-        Debug.Log(
-            $"Porta carregada: {name} | Ligação: {ligacao} | Aberta: {aberta}",
-            this
-        );
-
-        if (string.IsNullOrWhiteSpace(ligacao) ||
-            chegadaPendente != ligacao)
+        // Chegou pela porta correspondente em outra fase.
+        if (!string.IsNullOrWhiteSpace(ligacao) &&
+            chegadaPendente == ligacao)
         {
+            chegadaPendente = null;
+            aguardarSoltarEspaco = true;
+
+            PlatformController personagem =
+                FindAnyObjectByType<PlatformController>();
+
+            if (personagem == null)
+            {
+                Debug.LogError("Jogador não encontrado na cena!", this);
+                return;
+            }
+
+            if (pontoDeChegada == null)
+            {
+                Debug.LogError(
+                    "Ponto De Chegada não foi configurado nesta porta!",
+                    this
+                );
+                return;
+            }
+
+            Teleportar(personagem, pontoDeChegada.position);
+
+            SalvarCheckpointNaPosicao(pontoDeChegada.position);
+
+            Debug.Log("Checkpoint salvo na chegada da porta: " + ligacao);
             return;
         }
 
-        chegadaPendente = null;
-        aguardarSoltarEspaco = true;
-
-        PlatformController personagem =
-            FindAnyObjectByType<PlatformController>();
-
-        if (personagem == null)
+        // Retorna à posição exata do último checkpoint após morrer.
+        if (retornarAoCheckpoint)
         {
-            Debug.LogError("Jogador não encontrado na cena!", this);
-            return;
-        }
+            PlatformController personagem =
+                FindAnyObjectByType<PlatformController>();
 
-        if (pontoDeChegada == null)
-        {
-            Debug.LogError(
-                "Ponto De Chegada não foi configurado nesta porta!",
-                this
-            );
-            return;
-        }
+            if (personagem != null)
+            {
+                Teleportar(personagem, posicaoCheckpoint);
+                retornarAoCheckpoint = false;
 
+                Debug.Log("Jogador retornou ao checkpoint salvo.");
+            }
+        }
+    }
+
+    private static void Teleportar(
+        PlatformController personagem,
+        Vector3 posicao)
+    {
         Rigidbody2D corpo = personagem.GetComponent<Rigidbody2D>();
 
         if (corpo != null)
         {
-            corpo.position = pontoDeChegada.position;
+            corpo.position = posicao;
             corpo.linearVelocity = Vector2.zero;
             corpo.angularVelocity = 0f;
         }
         else
         {
-            personagem.transform.position = pontoDeChegada.position;
+            personagem.transform.position = posicao;
         }
+    }
 
-        // Salva o checkpoint desta fase.
-        cenaDoCheckpoint = gameObject.scene.buildIndex;
-        portaDoCheckpoint = ligacao;
-
-        portasNoCheckpoint.Clear();
-        portasNoCheckpoint.UnionWith(ligacoesAbertas);
+    // Chamado quando o jogador coleta uma chave.
+    public static void SalvarCheckpointNaPosicao(Vector3 posicao)
+    {
+        cenaDoCheckpoint = SceneManager.GetActiveScene().buildIndex;
+        posicaoCheckpoint = posicao;
+        possuiCheckpoint = true;
 
         PlatformController.SalvarMoedasCheckpoint();
 
         Debug.Log(
-            "Checkpoint salvo na fase: " + gameObject.scene.name
+            "Checkpoint salvo na posição da chave: " + posicao
         );
     }
 
     public static void ReiniciarDoCheckpoint()
     {
-        ligacoesAbertas.Clear();
-        ligacoesAbertas.UnionWith(portasNoCheckpoint);
-
-        chegadaPendente = portaDoCheckpoint;
+        if (cenaDoCheckpoint < 0)
+        {
+            cenaDoCheckpoint =
+                SceneManager.GetActiveScene().buildIndex;
+        }
 
         PlatformController.RestaurarMoedasCheckpoint();
 
-        int indice = cenaDoCheckpoint >= 0
-            ? cenaDoCheckpoint
-            : SceneManager.GetActiveScene().buildIndex;
+        retornarAoCheckpoint = possuiCheckpoint;
+        chegadaPendente = null;
 
-        Debug.Log("Retornando ao checkpoint. Cena: " + indice);
+        Debug.Log(
+            "Retornando ao checkpoint. Cena: " + cenaDoCheckpoint
+        );
 
         trocandoCena = true;
 
-        SceneManager.LoadSceneAsync(indice);
+        SceneManager.LoadSceneAsync(cenaDoCheckpoint);
     }
 
     public static void LimparEstadoParaReiniciarFase()
     {
         ligacoesAbertas.Clear();
-        portasNoCheckpoint.Clear();
 
         chegadaPendente = null;
-        portaDoCheckpoint = null;
-        cenaDoCheckpoint = -1;
-
         trocandoCena = false;
+
+        cenaDoCheckpoint = -1;
+        posicaoCheckpoint = Vector3.zero;
+        possuiCheckpoint = false;
+        retornarAoCheckpoint = false;
 
         Debug.Log("Estado das portas e checkpoints reiniciado.");
     }
@@ -191,15 +213,11 @@ public class PortaController : MonoBehaviour
             return;
         }
 
-        // Abre esta porta e a correspondente na outra cena.
         ligacoesAbertas.Add(ligacao);
 
         MostrarPortaAberta();
 
-        Debug.Log(
-            "Porta aberta! Ligação liberada: " + ligacao,
-            this
-        );
+        Debug.Log("Porta aberta! Ligação liberada: " + ligacao);
     }
 
     private void MostrarPortaAberta()
@@ -210,48 +228,52 @@ public class PortaController : MonoBehaviour
             visual.sprite = spriteAberto;
     }
 
-    public void Fechar()
+    private void AtualizarVisual()
+    {
+        if (!string.IsNullOrWhiteSpace(ligacao) &&
+            ligacoesAbertas.Contains(ligacao))
+        {
+            MostrarPortaAberta();
+        }
+        else
+        {
+            FecharVisual();
+        }
+    }
+
+    private void FecharVisual()
     {
         aberta = false;
 
         if (visual != null)
             visual.sprite = spriteFechado;
-
-        if (!string.IsNullOrWhiteSpace(ligacao))
-            ligacoesAbertas.Remove(ligacao);
     }
 
+    // Não remove mais uma ligação que já foi desbloqueada.
+    public void Fechar()
+    {
+        AtualizarVisual();
+    }
+
+    // Atualiza os portões sem apagar chaves ou progresso.
     public static void RestaurarChavesEPortoesDaCena()
     {
-        Scene cenaAtual = SceneManager.GetActiveScene();
-
         PortaController[] portas =
             FindObjectsOfType<PortaController>(true);
 
         foreach (PortaController porta in portas)
         {
-            if (porta.gameObject.scene == cenaAtual)
-                porta.Fechar();
+            if (porta.gameObject.scene == SceneManager.GetActiveScene())
+                porta.AtualizarVisual();
         }
 
-        KeyController[] chaves =
-            FindObjectsOfType<KeyController>(true);
-
-        foreach (KeyController chave in chaves)
-        {
-            if (chave.gameObject.scene == cenaAtual)
-                chave.Restaurar();
-        }
-
-        Debug.Log("Chaves e portões da sala foram restaurados.");
+        Debug.Log("Estado permanente dos portões reaplicado.");
     }
 
     private void RegistrarJogador(Collider2D outro)
     {
         if (outro.GetComponentInParent<PlatformController>() != null)
-        {
             jogador = outro;
-        }
     }
 
     private void OnTriggerEnter2D(Collider2D outro)
@@ -276,18 +298,6 @@ public class PortaController : MonoBehaviour
 
         if (teclado == null)
             return;
-
-        if (teclado.spaceKey.wasPressedThisFrame)
-        {
-            Debug.Log(
-                $"ESPAÇO | Porta: {name} | " +
-                $"Aberta: {aberta} | " +
-                $"Jogador na área: {jogador != null} | " +
-                $"Ligação: {ligacao} | " +
-                $"Destino: {caminhoDaCena}",
-                this
-            );
-        }
 
         if (aguardarSoltarEspaco)
         {
@@ -327,13 +337,12 @@ public class PortaController : MonoBehaviour
             return;
         }
 
-        Debug.Log(
-            $"Saindo de '{gameObject.scene.name}' para '{caminhoCompleto}'.",
-            this
-        );
-
         trocandoCena = true;
         chegadaPendente = ligacao;
+
+        Debug.Log(
+            $"Saindo de '{gameObject.scene.name}' para '{caminhoCompleto}'."
+        );
 
         SceneManager.LoadSceneAsync(indice);
     }

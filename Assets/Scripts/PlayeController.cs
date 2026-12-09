@@ -559,20 +559,28 @@ public class PlatformController : MonoBehaviour
     }
 
     // Salva o total de moedas ao atravessar uma porta.
+
     public static void SalvarMoedasCheckpoint()
     {
         moedasNoCheckpoint = coinCounter;
 
+        CoinController.ConfirmarMoedasCheckpoint();
+
         Debug.Log("Checkpoint de moedas salvo: " + moedasNoCheckpoint);
     }
 
+
     // Recupera o total de moedas do último checkpoint.
+
     public static void RestaurarMoedasCheckpoint()
     {
         coinCounter = moedasNoCheckpoint;
 
+        CoinController.RestaurarMoedasCheckpoint();
+
         Debug.Log("Moedas restauradas: " + coinCounter);
     }
+
 
     // =========================
     // DEATH
