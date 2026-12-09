@@ -213,8 +213,7 @@ public class PlatformController : MonoBehaviour
     private void CheckAttackInput()
     {
         if (Keyboard.current != null &&
-            (Keyboard.current.digit1Key.wasPressedThisFrame ||
-             Keyboard.current.numpad1Key.wasPressedThisFrame))
+            Keyboard.current.qKey.wasPressedThisFrame)
         {
             PerformAttack();
         }
@@ -277,8 +276,8 @@ public class PlatformController : MonoBehaviour
             return;
 
         bool dashPressed =
-            Keyboard.current.digit2Key.wasPressedThisFrame ||
-            Keyboard.current.numpad2Key.wasPressedThisFrame;
+            Keyboard.current.leftShiftKey.wasPressedThisFrame ||
+            Keyboard.current.rightShiftKey.wasPressedThisFrame;
 
         if (dashPressed && !isGrounded && canAirDash &&
             verticalDashTimer <= 0f)

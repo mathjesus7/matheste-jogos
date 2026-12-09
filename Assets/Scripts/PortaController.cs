@@ -16,6 +16,12 @@ public class PortaController : MonoBehaviour
 
     private void OnValidate()
     {
+        if (cenaDestino == null)
+        {
+            caminhoDaCena = "";
+            return;
+        }
+
         string caminho = UnityEditor.AssetDatabase.GetAssetPath(cenaDestino);
 
         caminhoDaCena = caminho.EndsWith(".unity")
@@ -70,15 +76,21 @@ public class PortaController : MonoBehaviour
         visual = GetComponent<SpriteRenderer>();
         spriteFechado = visual.sprite;
 
-        if (ligacoesAbertas.Contains(ligacao))
+        if (!string.IsNullOrWhiteSpace(ligacao) &&
+            ligacoesAbertas.Contains(ligacao))
+        {
             MostrarPortaAberta();
+        }
     }
 
     private void Start()
     {
-        // A cena terminou de carregar.
-        // Libera novas transições de portas.
         trocandoCena = false;
+
+        Debug.Log(
+            $"Porta carregada: {name} | Ligação: {ligacao} | Aberta: {aberta}",
+            this
+        );
 
         if (string.IsNullOrWhiteSpace(ligacao) ||
             chegadaPendente != ligacao)
@@ -89,19 +101,25 @@ public class PortaController : MonoBehaviour
         chegadaPendente = null;
         aguardarSoltarEspaco = true;
 
-        var personagem = FindAnyObjectByType<PlatformController>();
+        PlatformController personagem =
+            FindAnyObjectByType<PlatformController>();
 
-        if (personagem == null || pontoDeChegada == null)
+        if (personagem == null)
         {
-            Debug.LogWarning(
-                "Confira o personagem e o Ponto De Chegada nesta sala.",
-                this
-            );
-
+            Debug.LogError("Jogador não encontrado na cena!", this);
             return;
         }
 
-        var corpo = personagem.GetComponent<Rigidbody2D>();
+        if (pontoDeChegada == null)
+        {
+            Debug.LogError(
+                "Ponto De Chegada não foi configurado nesta porta!",
+                this
+            );
+            return;
+        }
+
+        Rigidbody2D corpo = personagem.GetComponent<Rigidbody2D>();
 
         if (corpo != null)
         {
@@ -121,25 +139,20 @@ public class PortaController : MonoBehaviour
         portasNoCheckpoint.Clear();
         portasNoCheckpoint.UnionWith(ligacoesAbertas);
 
-        // Salva também as moedas acumuladas.
         PlatformController.SalvarMoedasCheckpoint();
 
         Debug.Log(
-            "Checkpoint salvo na fase: " +
-            gameObject.scene.name
+            "Checkpoint salvo na fase: " + gameObject.scene.name
         );
     }
 
     public static void ReiniciarDoCheckpoint()
     {
-        // Recupera as portas abertas no checkpoint.
         ligacoesAbertas.Clear();
         ligacoesAbertas.UnionWith(portasNoCheckpoint);
 
-        // Recupera a porta de chegada.
         chegadaPendente = portaDoCheckpoint;
 
-        // Recupera as moedas do checkpoint.
         PlatformController.RestaurarMoedasCheckpoint();
 
         int indice = cenaDoCheckpoint >= 0
@@ -148,7 +161,6 @@ public class PortaController : MonoBehaviour
 
         Debug.Log("Retornando ao checkpoint. Cena: " + indice);
 
-        // Impede novas transições durante o carregamento.
         trocandoCena = true;
 
         SceneManager.LoadSceneAsync(indice);
@@ -176,20 +188,25 @@ public class PortaController : MonoBehaviour
                 "Preencha o campo Ligacao do portão.",
                 this
             );
-
             return;
         }
 
+        // Abre esta porta e a correspondente na outra cena.
         ligacoesAbertas.Add(ligacao);
 
         MostrarPortaAberta();
+
+        Debug.Log(
+            "Porta aberta! Ligação liberada: " + ligacao,
+            this
+        );
     }
 
     private void MostrarPortaAberta()
     {
         aberta = true;
 
-        if (visual != null)
+        if (visual != null && spriteAberto != null)
             visual.sprite = spriteAberto;
     }
 
@@ -206,7 +223,7 @@ public class PortaController : MonoBehaviour
 
     public static void RestaurarChavesEPortoesDaCena()
     {
-        var cenaAtual = SceneManager.GetActiveScene();
+        Scene cenaAtual = SceneManager.GetActiveScene();
 
         PortaController[] portas =
             FindObjectsOfType<PortaController>(true);
@@ -229,10 +246,22 @@ public class PortaController : MonoBehaviour
         Debug.Log("Chaves e portões da sala foram restaurados.");
     }
 
-    private void OnTriggerStay2D(Collider2D outro)
+    private void RegistrarJogador(Collider2D outro)
     {
         if (outro.GetComponentInParent<PlatformController>() != null)
+        {
             jogador = outro;
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D outro)
+    {
+        RegistrarJogador(outro);
+    }
+
+    private void OnTriggerStay2D(Collider2D outro)
+    {
+        RegistrarJogador(outro);
     }
 
     private void OnTriggerExit2D(Collider2D outro)
@@ -243,7 +272,7 @@ public class PortaController : MonoBehaviour
 
     private void Update()
     {
-        var teclado = Keyboard.current;
+        Keyboard teclado = Keyboard.current;
 
         if (teclado == null)
             return;
@@ -251,8 +280,10 @@ public class PortaController : MonoBehaviour
         if (teclado.spaceKey.wasPressedThisFrame)
         {
             Debug.Log(
-                $"Porta {name} | Aberta: {aberta} | " +
-                $"Na área: {jogador != null} | " +
+                $"ESPAÇO | Porta: {name} | " +
+                $"Aberta: {aberta} | " +
+                $"Jogador na área: {jogador != null} | " +
+                $"Ligação: {ligacao} | " +
                 $"Destino: {caminhoDaCena}",
                 this
             );
@@ -272,6 +303,15 @@ public class PortaController : MonoBehaviour
         if (!teclado.spaceKey.wasPressedThisFrame)
             return;
 
+        if (string.IsNullOrWhiteSpace(caminhoDaCena))
+        {
+            Debug.LogError(
+                "A porta não tem uma Cena Destino configurada!",
+                this
+            );
+            return;
+        }
+
         string caminhoCompleto = caminhoDaCena + ".unity";
 
         int indice = SceneUtility.GetBuildIndexByScenePath(
@@ -281,17 +321,14 @@ public class PortaController : MonoBehaviour
         if (indice < 0)
         {
             Debug.LogError(
-                $"Porta: a cena '{caminhoCompleto}' " +
-                "não foi encontrada na Scene List.",
+                $"A cena '{caminhoCompleto}' não foi encontrada na Scene List.",
                 this
             );
-
             return;
         }
 
         Debug.Log(
-            $"Porta: saindo de '{gameObject.scene.name}' " +
-            $"para '{caminhoCompleto}'.",
+            $"Saindo de '{gameObject.scene.name}' para '{caminhoCompleto}'.",
             this
         );
 

@@ -4879,7 +4879,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -3566980613659602499, guid: 22b509939f708a9409ec6dea9315938b, type: 3}
       propertyPath: ligacao
-      value: Entrada1
+      value: entrada1
       objectReference: {fileID: 0}
     - target: {fileID: -3566980613659602499, guid: 22b509939f708a9409ec6dea9315938b, type: 3}
       propertyPath: cenaDestino

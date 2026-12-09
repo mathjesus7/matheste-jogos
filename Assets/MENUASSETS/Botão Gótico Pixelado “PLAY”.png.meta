@@ -1,0 +1,197 @@
+fileFormatVersion: 2
+guid: d50e925bb1524bf44bd4c215c93d1917
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5627297324067001455
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_0"
+  - first:
+      213: 5517755478841865566
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_1"
+  - first:
+      213: -5229869907427950659
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_2"
+  - first:
+      213: 2934708506335002247
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_3"
+  - first:
+      213: -6588480911824218982
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_4"
+  - first:
+      213: -3373828215961507606
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_5"
+  - first:
+      213: 6040802775276013701
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_6"
+  - first:
+      213: 182720206779034220
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_7"
+  - first:
+      213: 7413098697920544437
+    second: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_8"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_0"
+      rect:
+        serializedVersion: 2
+        x: 1616
+        y: 735
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f64158ef91d281e40800000000000000
+      internalID: 5627297324067001455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_2"
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2048
+        height: 768
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbf704a3705cb67b0800000000000000
+      internalID: -5229869907427950659
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 962fbe6401de5b44c87f430901c0ed8f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_0": 5627297324067001455
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_1": 5517755478841865566
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_2": -5229869907427950659
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_3": 2934708506335002247
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_4": -6588480911824218982
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_5": -3373828215961507606
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_6": 6040802775276013701
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_7": 182720206779034220
+      "Bot\xE3o G\xF3tico Pixelado \u201CPLAY\u201D_8": 7413098697920544437
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
