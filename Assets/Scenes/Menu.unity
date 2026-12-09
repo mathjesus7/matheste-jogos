@@ -558,6 +558,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   sceneName: Level1
+  telaComandos: {fileID: 1851028513}
+  grupoComandos: {fileID: 1851028517}
+  tempoNaTela: 10
+  tempoDesaparecimento: 1
 --- !u!1 &1851028513
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,6 +573,7 @@ GameObject:
   - component: {fileID: 1851028514}
   - component: {fileID: 1851028516}
   - component: {fileID: 1851028515}
+  - component: {fileID: 1851028517}
   m_Layer: 0
   m_Name: TelaComandos
   m_TagString: Untagged
@@ -608,15 +613,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: -903184007659945294, guid: 6d87f68ac6b07cb429d6784b1c649977, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -633,6 +638,18 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1851028513}
   m_CullTransparentMesh: 1
+--- !u!225 &1851028517
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851028513}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &1968752222
 GameObject:
   m_ObjectHideFlags: 0
